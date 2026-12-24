@@ -35,6 +35,11 @@ window.EVS = (() => {
     src: `https://www.youtube-nocookie.com/embed/${id ? `${id}?rel=0` : `live_stream?channel=${C.youtubeCanalId}`}${auto ? "&autoplay=1" : ""}`, title: titulo,
     allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin"
   });
+  // Twitch exige indicar el dominio de la web que muestra el reproductor.
+  const marcoTwitch = () => h("iframe", {
+    src: `https://player.twitch.tv/?${new URLSearchParams({ channel: C.twitch.split("/").pop(), parent: location.hostname, autoplay: "false" })}`,
+    title: "Transmisión en vivo", allow: "autoplay; fullscreen", allowFullscreen: true
+  });
   const ejemplo = (x) => x.ejemplo && h("span", { className: "ejemplo", textContent: "Ejemplo" });
 
   function opciones(caja, lista, elegir) {
@@ -124,13 +129,13 @@ window.EVS = (() => {
 
   function pintarEmision() {
     const t = futuras()[0], caja = $("reproductor");
-    // Sin enlace propio se muestra el directo que tenga abierto el canal de YouTube.
-    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null;
-    const enlace = ajustes.en_vivo ? propio || (C.youtubeCanalId && `${C.youtube}/live`) : null;
+    // El equipo elige en el panel dónde transmite. En YouTube, sin enlace propio, se muestra el directo del canal.
+    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null, twitch = ajustes.fuente_vivo === "Twitch";
+    const enlace = !ajustes.en_vivo ? null : twitch ? C.twitch : propio || `${C.youtube}/live`;
     if (caja.dataset.enlace !== (enlace || "nada")) {
       caja.dataset.enlace = enlace || "nada";
       const yt = enlace && idYoutube(enlace);
-      caja.replaceChildren(yt || (enlace && !propio) ? marcoYoutube(yt, "Transmisión en vivo") : h("div", {},
+      caja.replaceChildren(enlace && twitch ? marcoTwitch() : yt || (enlace && !propio) ? marcoYoutube(yt, "Transmisión en vivo") : h("div", {},
         h("img", { src: "img/sello.webp", alt: "" }),
         enlace ? h("a", { className: "boton", href: enlace, target: "_blank", rel: "noopener", textContent: "Ver la transmisión en vivo" })
           : h("p", { textContent: "Aquí verás la transmisión cuando estemos en vivo." })));
@@ -217,7 +222,7 @@ window.EVS = (() => {
     const d = ajustes.donaciones || [];
     $("donaciones").replaceChildren(...(d.length ? [h("dl", {}, d.map(x => [h("dt", { textContent: x.metodo }), h("dd", { textContent: x.datos })]))] : []),
       externo(wa("Hola, quiero hacer una donación a Entre Voces y Soluciones."), d.length ? "Avisar de mi donación" : "Pedir los datos para donar"));
-    $("redes").replaceChildren(...Object.entries({ YouTube: C.youtube, ...ajustes.redes }).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
+    $("redes").replaceChildren(...Object.entries({ YouTube: C.youtube, Twitch: C.twitch, ...ajustes.redes }).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
   }
 
   async function cargar() {

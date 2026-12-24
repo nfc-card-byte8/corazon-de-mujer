@@ -2,7 +2,7 @@
 (() => {
   const { $, h, cargar, seguro, cuando } = window.EVS, A = window.EVS_ALMACEN;
   const panel = $("panel"), web = $("web");
-  const REDES = ["Instagram", "YouTube", "TikTok", "Facebook", "Spotify"];
+  const REDES = ["Instagram", "YouTube", "Twitch", "TikTok", "Facebook", "Spotify"];
   let pestana = "En vivo";
 
   async function ruta() {
@@ -63,13 +63,16 @@
   async function vistaVivo() {
     const a = await A.ajustes();
     return [h("h3", { textContent: a.en_vivo ? "La web muestra que están en vivo" : "Ahora no están en vivo" }),
-      h("p", { textContent: "Empieza la transmisión en el canal de YouTube, marca «Estamos en vivo» y guarda: se verá dentro de la web. Pega un enlace solo si transmites en otra red o quieres mostrar un video concreto. Al terminar, desmarca la casilla." }),
-      formulario([campo("p-vivo-enlace", "Enlace de la transmisión (opcional)", { type: "url", value: a.enlace_vivo || "", placeholder: "https://www.youtube.com/live/…" }),
+      h("p", { textContent: "Empieza la transmisión, elige dónde la haces, marca «Estamos en vivo» y guarda. YouTube y Twitch se ven dentro de la web; con otra red aparece un botón para abrirla. Al terminar, desmarca la casilla." }),
+      formulario([h("label", { htmlFor: "p-fuente", textContent: "Dónde se ve el directo" }),
+        h("select", { id: "p-fuente" }, ["YouTube", "Twitch", "Otra red"].map(f => h("option", { textContent: f, selected: f === (a.fuente_vivo || "YouTube") }))),
+        campo("p-vivo-enlace", "Enlace (solo para otra red o un video concreto de YouTube)", { type: "url", value: a.enlace_vivo || "", placeholder: "https://www.youtube.com/live/…" }),
         h("label", { className: "casilla", htmlFor: "p-vivo" }, h("input", { id: "p-vivo", type: "checkbox", checked: Boolean(a.en_vivo) }), h("span", { textContent: "Estamos en vivo" }))],
       "Guardar", async () => {
-        const enlace = valor("p-vivo-enlace"), vivo = $("p-vivo").checked;
+        const enlace = valor("p-vivo-enlace"), vivo = $("p-vivo").checked, fuente = $("p-fuente").value;
         if (enlace && !seguro(enlace)) throw new Error("Pega un enlace que empiece por https://");
-        await A.guardarAjustes({ ...await A.ajustes(), en_vivo: vivo, enlace_vivo: enlace });
+        if (vivo && fuente === "Otra red" && !enlace) throw new Error("Pega el enlace de la transmisión.");
+        await A.guardarAjustes({ ...await A.ajustes(), en_vivo: vivo, fuente_vivo: fuente, enlace_vivo: enlace });
       })];
   }
 
@@ -138,7 +141,7 @@
       filas.map(i => [campo(`p-metodo-${i}`, `Método ${i + 1}`, { value: d[i]?.metodo || "", placeholder: "Pago móvil, Zelle, PayPal…", maxLength: 60 }),
         campo(`p-datos-${i}`, `Datos del método ${i + 1}`, { value: d[i]?.datos || "", rows: 3, maxLength: 400 }, "textarea")]),
       h("h3", { className: "separado", textContent: "Redes sociales" }),
-      REDES.map(r => campo(`p-red-${r}`, r, { type: "url", value: a.redes?.[r] || (r === "YouTube" ? window.EVS_CONFIG.youtube : ""), placeholder: "https://" }))
+      REDES.map(r => campo(`p-red-${r}`, r, { type: "url", value: a.redes?.[r] || window.EVS_CONFIG[r.toLowerCase()] || "", placeholder: "https://" }))
     ], "Guardar", async () => A.guardarAjustes({ ...await A.ajustes(),
       donaciones: filas.map(i => ({ metodo: valor(`p-metodo-${i}`), datos: valor(`p-datos-${i}`) })).filter(x => x.metodo && x.datos),
       redes: Object.fromEntries(REDES.map(r => [r, valor(`p-red-${r}`)]).filter(([, u]) => u)) }));

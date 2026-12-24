@@ -3,6 +3,7 @@
   const { $, h, cargar, seguro, cuando } = window.EVS, A = window.EVS_ALMACEN;
   const panel = $("panel"), web = $("web");
   const REDES = ["Instagram", "YouTube", "Twitch", "TikTok", "Facebook", "Spotify"];
+  const CANALES = ["YouTube", "Twitch", "TikTok"];
   let pestana = "En vivo";
 
   async function ruta() {
@@ -63,17 +64,19 @@
   async function vistaVivo() {
     const a = await A.ajustes();
     return [h("h3", { textContent: a.en_vivo ? "La web muestra que están en vivo" : "Ahora no están en vivo" }),
-      h("p", { textContent: "Empieza la transmisión, elige dónde la haces, marca «Estamos en vivo» y guarda. YouTube y Twitch se ven dentro de la web; con otra red aparece un botón para abrirla. Al terminar, desmarca la casilla." }),
-      formulario([h("label", { htmlFor: "p-fuente", textContent: "Dónde se ve el directo" }),
-        h("select", { id: "p-fuente" }, ["YouTube", "Twitch", "Otra red"].map(f => h("option", { textContent: f, selected: f === (a.fuente_vivo || "YouTube") }))),
-        campo("p-vivo-enlace", "Enlace (solo para otra red o un video concreto de YouTube)", { type: "url", value: a.enlace_vivo || "", placeholder: "https://www.youtube.com/live/…" }),
-        h("label", { className: "casilla", htmlFor: "p-vivo" }, h("input", { id: "p-vivo", type: "checkbox", checked: Boolean(a.en_vivo) }), h("span", { textContent: "Estamos en vivo" }))],
+      h("p", { textContent: "Empieza la transmisión, marca «Estamos en vivo» y guarda. YouTube y Twitch se ven dentro de la web; TikTok aparece como un botón que abre el directo allí. Al terminar, desmarca la casilla." }),
+      !a.redes?.TikTok && !window.EVS_CONFIG.tiktok && h("p", { className: "nota", textContent: "Falta el perfil de TikTok. Añádelo en «Donaciones y redes» para que salga su botón." }),
+      formulario([h("label", { className: "casilla", htmlFor: "p-vivo" }, h("input", { id: "p-vivo", type: "checkbox", checked: Boolean(a.en_vivo) }), h("strong", { textContent: "Estamos en vivo" })),
+        h("p", { textContent: "Canales de esta transmisión:" }),
+        CANALES.map(c => h("label", { className: "casilla", htmlFor: `p-canal-${c}` },
+          h("input", { id: `p-canal-${c}`, type: "checkbox", checked: (a.canales_vivo || CANALES).includes(c) }), h("span", { textContent: c }))),
+        campo("p-vivo-enlace", "Enlace de otra red o de un video concreto de YouTube (opcional)", { type: "url", value: a.enlace_vivo || "", placeholder: "https://" })],
       "Guardar", async () => {
-        const enlace = valor("p-vivo-enlace"), vivo = $("p-vivo").checked, fuente = $("p-fuente").value;
-        if (enlace && !seguro(enlace)) throw new Error("Pega un enlace que empiece por https://");
-        if (vivo && fuente === "Otra red" && !enlace) throw new Error("Pega el enlace de la transmisión.");
-        await A.guardarAjustes({ ...await A.ajustes(), en_vivo: vivo, fuente_vivo: fuente, enlace_vivo: enlace });
-      })];
+        const enlace = valor("p-vivo-enlace"), vivo = $("p-vivo").checked, canales = CANALES.filter(c => $(`p-canal-${c}`).checked);
+        if (enlace && !seguro(enlace)) throw new Error("El enlace debe empezar por https://");
+        if (vivo && !canales.length && !enlace) throw new Error("Elige al menos un canal.");
+        await A.guardarAjustes({ ...await A.ajustes(), en_vivo: vivo, canales_vivo: canales, enlace_vivo: enlace });
+      })].filter(Boolean);
   }
 
   function lista(tabla, filas, linea, editar) {

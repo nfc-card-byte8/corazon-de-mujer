@@ -8,7 +8,7 @@ No necesita compilación. Para verla en local: `npx serve .` y abrir la direcci�
 
 | Archivo | Contenido |
 | --- | --- |
-| `js/config.js` | Teléfono, correo, canales de YouTube y Twitch, y conexión con Supabase |
+| `js/config.js` | Teléfono, correo, canales de YouTube, Twitch y TikTok, y conexión con Supabase |
 | `js/datos.js` | Leyes, formas de violencia y directorio de ayuda, con su fuente |
 | `index.html`, `css/estilos.css`, `js/app.js` | La web pública |
 | `js/panel.js` | El panel del equipo (`#panel`) |

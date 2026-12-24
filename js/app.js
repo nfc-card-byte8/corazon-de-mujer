@@ -38,7 +38,7 @@ window.EVS = (() => {
   // Twitch exige indicar el dominio de la web que muestra el reproductor.
   const marcoTwitch = () => h("iframe", {
     src: `https://player.twitch.tv/?${new URLSearchParams({ channel: C.twitch.split("/").pop(), parent: location.hostname, autoplay: "false" })}`,
-    title: "Transmisión en vivo", allow: "autoplay; fullscreen", allowFullscreen: true
+    title: "Transmisión en vivo en Twitch", allow: "autoplay; fullscreen", allowFullscreen: true
   });
   const ejemplo = (x) => x.ejemplo && h("span", { className: "ejemplo", textContent: "Ejemplo" });
 
@@ -127,23 +127,40 @@ window.EVS = (() => {
   let transmisiones = [], ajustes = {}, mes = claveDia(Date.now()).slice(0, 7), diaElegido = null;
   const futuras = () => transmisiones.filter(t => fin(t) > Date.now());
 
+  // Canales donde se ve el directo ahora. YouTube y Twitch tienen reproductor; TikTok y otras redes solo enlace.
+  function canalesEnVivo() {
+    if (!ajustes.en_vivo) return [];
+    const elegidos = ajustes.canales_vivo || ["YouTube", "Twitch", "TikTok"];
+    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null, video = propio && idYoutube(propio);
+    const tiktok = ajustes.redes?.TikTok || C.tiktok;
+    return [
+      elegidos.includes("YouTube") && { nombre: "YouTube", enlace: video ? propio : `${C.youtube}/live`, marco: () => marcoYoutube(video, "Transmisión en vivo en YouTube") },
+      elegidos.includes("Twitch") && { nombre: "Twitch", enlace: C.twitch, marco: marcoTwitch },
+      elegidos.includes("TikTok") && seguro(tiktok) && { nombre: "TikTok", enlace: `${tiktok.split("?")[0].replace(/\/$/, "")}/live` },
+      propio && !video && { nombre: "otra red", enlace: propio }
+    ].filter(Boolean);
+  }
+
+  let canalElegido = null;
   function pintarEmision() {
-    const t = futuras()[0], caja = $("reproductor");
-    // El equipo elige en el panel dónde transmite. En YouTube, sin enlace propio, se muestra el directo del canal.
-    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null, twitch = ajustes.fuente_vivo === "Twitch";
-    const enlace = !ajustes.en_vivo ? null : twitch ? C.twitch : propio || `${C.youtube}/live`;
-    if (caja.dataset.enlace !== (enlace || "nada")) {
-      caja.dataset.enlace = enlace || "nada";
-      const yt = enlace && idYoutube(enlace);
-      caja.replaceChildren(enlace && twitch ? marcoTwitch() : yt || (enlace && !propio) ? marcoYoutube(yt, "Transmisión en vivo") : h("div", {},
-        h("img", { src: "img/sello.webp", alt: "" }),
-        enlace ? h("a", { className: "boton", href: enlace, target: "_blank", rel: "noopener", textContent: "Ver la transmisión en vivo" })
-          : h("p", { textContent: "Aquí verás la transmisión cuando estemos en vivo." })));
+    const t = futuras()[0], caja = $("reproductor"), canales = canalesEnVivo();
+    const conMarco = canales.filter(c => c.marco), actual = conMarco.find(c => c.nombre === canalElegido) || conMarco[0];
+    // Solo se redibuja si algo cambió, para no cortar el directo a quien lo está viendo.
+    const estado = JSON.stringify([canales, actual?.nombre]);
+    if (caja.dataset.estado !== estado) {
+      caja.dataset.estado = estado;
+      caja.replaceChildren(actual ? actual.marco() : h("div", {}, h("img", { src: "img/sello.webp", alt: "" }),
+        h("p", { textContent: canales.length ? "Estamos en vivo. Elige dónde vernos." : "Aquí verás la transmisión cuando estemos en vivo." })));
+      if (canales.length) $("proxima").replaceChildren(h("span", { className: "envivo", textContent: "En vivo" }),
+        h("p", { className: "cuenta", textContent: "Estamos transmitiendo ahora" }),
+        conMarco.length > 1 && h("div", {}, h("p", { textContent: "Si se corta, prueba con el otro canal:" }),
+          h("div", { className: "opciones", role: "group", "aria-label": "Canal del directo" }, conMarco.map(c => h("button", {
+            type: "button", textContent: `Ver por ${c.nombre}`, "aria-pressed": String(c === actual), onclick: () => { canalElegido = c.nombre; pintarEmision(); }
+          })))) || "",
+        h("p", { className: "abrir" }, canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))));
     }
-    if (enlace) {
-      $("proxima").replaceChildren(h("span", { className: "envivo", textContent: "En vivo" }),
-        h("p", { className: "cuenta", textContent: "Estamos transmitiendo ahora" }), externo(enlace, "Abrir la transmisión en otra pestaña"));
-    } else if (t) {
+    if (canales.length) return;
+    if (t) {
       const min = Math.max(0, Math.round((new Date(t.inicio) - Date.now()) / 6e4)), d = Math.floor(min / 1440), hs = Math.floor(min % 1440 / 60);
       const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
       const falta = min === 0 ? "Empieza en un momento" : "Faltan " + (d ? `${plural(d, "día", "días")} y ${plural(hs, "hora", "horas")}` : hs ? `${plural(hs, "hora", "horas")} y ${min % 60} min` : `${min} min`);
@@ -222,7 +239,7 @@ window.EVS = (() => {
     const d = ajustes.donaciones || [];
     $("donaciones").replaceChildren(...(d.length ? [h("dl", {}, d.map(x => [h("dt", { textContent: x.metodo }), h("dd", { textContent: x.datos })]))] : []),
       externo(wa("Hola, quiero hacer una donación a Entre Voces y Soluciones."), d.length ? "Avisar de mi donación" : "Pedir los datos para donar"));
-    $("redes").replaceChildren(...Object.entries({ YouTube: C.youtube, Twitch: C.twitch, ...ajustes.redes }).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
+    $("redes").replaceChildren(...Object.entries({ YouTube: C.youtube, Twitch: C.twitch, TikTok: C.tiktok, ...ajustes.redes }).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
   }
 
   async function cargar() {

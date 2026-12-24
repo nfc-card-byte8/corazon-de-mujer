@@ -6,6 +6,7 @@ window.EVS_CONFIG = {
   youtube: "https://www.youtube.com/@EntreVocesSoluciones",
   youtubeCanalId: "UCW42l-RURFzTrYEIhkMQAvA", // permite mostrar el directo del canal sin pegar enlace
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
+  tiktok: "", // dirección del perfil, por ejemplo https://www.tiktok.com/@nombre
 
   // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
   // NUNCA pongas aquí la clave "service_role".

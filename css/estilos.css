@@ -216,3 +216,6 @@ footer p{margin:0}
 @media(max-width:600px){#panel .fila{grid-template-columns:minmax(0,1fr)}}
 .separado-p{margin:36px 0 0}
 #videos a.boton,#panel a.boton{color:#fff}
+.abrir{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px}
+.negro .opciones button{background:none;border-color:#8d7a9a;color:#f4edf8}
+.negro .opciones button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:#1a0f00}

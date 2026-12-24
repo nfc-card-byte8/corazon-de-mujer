@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+<meta charset="utf-8">
+<title>Entre Voces y Soluciones</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Orientación legal para mujeres en Venezuela, leyes explicadas, canales de ayuda y un podcast en vivo.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icono.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<button id="salir" type="button">Salir rápido</button>
+
+<header class="barra">
+  <a class="marca" href="#inicio"><img src="img/sello.webp" alt="" width="44" height="44"> <span>Entre Voces y Soluciones</span></a>
+  <button id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">Menú</button>
+  <nav id="menu" aria-label="Principal">
+    <a href="#leyes">Leyes</a>
+    <a href="#denunciar">Denunciar</a>
+    <a href="#ayuda">Ayuda</a>
+    <a href="#podcast">Podcast</a>
+    <a href="#videos">Videos</a>
+    <a href="#apoyar">Apoyar</a>
+    <a class="boton" href="#asesoria">Pedir asesoría</a>
+  </nav>
+</header>
+
+<div id="web">
+<main id="contenido">
+  <section id="inicio" class="portada">
+    <div class="ancho">
+      <div>
+        <h1>Tu voz tiene quien la defienda</h1>
+        <p>Orientación legal para mujeres que viven maltrato o violencia de género en Venezuela, y un podcast para hablar de lo que tantas veces se calla.</p>
+        <div class="botones">
+          <a class="boton" href="#asesoria">Pedir asesoría legal</a>
+          <a class="boton linea" href="#podcast">Ver el podcast</a>
+        </div>
+      </div>
+      <img src="img/logo.webp" width="512" height="512" alt="YVNG Asesoría Legal, Entre Voces y Soluciones. Con corazón de mujer y fuerza de ley.">
+    </div>
+  </section>
+
+  <section class="urgente" aria-label="Ayuda inmediata">
+    <div class="ancho">
+      <p>¿Estás en peligro ahora?</p>
+      <a href="tel:911"><strong>911</strong> Emergencias</a>
+      <a href="tel:08006853737"><strong>0800-6853737</strong> 0800-MUJERES, gratis las 24 horas</a>
+    </div>
+  </section>
+
+  <section id="leyes">
+    <div class="ancho">
+      <h2>Las leyes que te protegen</h2>
+      <p class="entrada">Explicadas sin tecnicismos y con enlace a la fuente, para que puedas comprobar cada una.</p>
+
+      <article class="principal">
+        <div>
+          <h3>Ley Orgánica sobre el Derecho de las Mujeres a una Vida Libre de Violencia</h3>
+          <p>Es la ley principal. Reconoce 25 formas de violencia, muchas de ellas sin un solo golpe. Toca la que se parezca a lo que vives.</p>
+          <p class="dato">Artículo 19. Gaceta Oficial 6.667 Extraordinario, 16 de diciembre de 2021.</p>
+          <a href="https://accesoalajusticia.org/wp-content/uploads/2025/11/GOE_6.667.pdf" target="_blank" rel="noopener">Leer la ley completa (PDF)</a>
+        </div>
+        <div>
+          <div id="forma-detalle" aria-live="polite"></div>
+          <div id="formas" role="group" aria-label="Formas de violencia"></div>
+        </div>
+      </article>
+
+      <h3 class="separado">Galería de leyes</h3>
+      <div class="filtros">
+        <label for="buscar-ley">Buscar en las leyes</label>
+        <input id="buscar-ley" type="search" placeholder="Embarazo, despido, paternidad…">
+        <div id="temas-ley" class="opciones" role="group" aria-label="Tema de la ley"></div>
+      </div>
+      <div id="lista-leyes"></div>
+    </div>
+  </section>
+
+  <section id="denunciar" class="lila">
+    <div class="ancho">
+      <h2>Cómo denunciar</h2>
+      <p class="entrada">No necesitas pruebas ni abogada para que reciban tu denuncia. Tu testimonio basta para iniciarla y pedir protección.</p>
+      <ol class="pasos">
+        <li><h3>Ponte a salvo</h3><p>Si hay peligro, llama al 911 o ve con alguien de confianza. Ten a mano tu cédula, los documentos de tus hijos, algo de dinero y tus medicinas.</p></li>
+        <li><h3>Guarda lo que tengas</h3><p>Mensajes, audios, fotos e informes médicos ayudan, aunque no son obligatorios. Si hubo violencia sexual, busca atención médica cuanto antes, mejor en las primeras 72 horas.</p></li>
+        <li><h3>Denuncia</h3><p>De palabra, por escrito o en lengua de señas, con o sin abogada. Pueden recibirla el Ministerio Público, el CICPC, la policía, las prefecturas y los juzgados de paz comunal (art. 90).</p></li>
+        <li><h3>Pide medidas de protección</h3><p>Pueden ordenar que el agresor salga de la vivienda, prohibirle acercarse o acosarte, retirarle las armas, darte vigilancia policial o llevarte a una casa de abrigo (art. 106).</p></li>
+        <li><h3>Vuelve si la violencia sigue</h3><p>Informa los hechos nuevos a la fiscalía para que revise las medidas y las refuerce. Anota fechas y guarda copia de todo.</p></li>
+      </ol>
+      <p class="dato">Fuentes: ley de 2021 y <a href="https://venezuela.unfpa.org/sites/default/files/pub-pdf/2025-09/Digital_2GuiaViolenciaPsicologica_V3.pdf" target="_blank" rel="noopener">guía de UNFPA Venezuela, 2025</a>. Es información general y no sustituye una asesoría sobre tu caso.</p>
+    </div>
+  </section>
+
+  <section id="ayuda">
+    <div class="ancho">
+      <h2>Fundaciones y canales de ayuda</h2>
+      <p class="entrada">Instituciones donde denunciar y organizaciones que acompañan. Datos consultados en <span id="revisado"></span>.</p>
+      <div id="tipos-ayuda" class="opciones" role="group" aria-label="Tipo de ayuda"></div>
+      <ul id="lista-ayuda"></ul>
+    </div>
+  </section>
+
+  <section id="asesoria" class="violeta">
+    <div class="ancho dos">
+      <div>
+        <h2>Cuéntanos qué pasa</h2>
+        <p>Nuestro equipo te orienta sobre tus opciones legales. Puedes escribir con un nombre inventado y contar solo lo que quieras.</p>
+        <p>También puedes contactarnos directamente:</p>
+        <p class="contacto"><a data-tel></a><br><a data-correo></a></p>
+        <h3>Cuida tu privacidad</h3>
+        <ul>
+          <li>Esta página no guarda lo que escribes en este formulario.</li>
+          <li>El mensaje quedará en tu WhatsApp o en tu correo. Bórralo si alguien revisa tu teléfono.</li>
+          <li>El botón «Salir rápido» abre otra página, pero no borra tu historial. Una ventana de incógnito no lo guarda.</li>
+        </ul>
+      </div>
+      <form id="form-asesoria" autocomplete="off">
+        <label for="a-nombre">Cómo quieres que te llamemos</label>
+        <input id="a-nombre" maxlength="80">
+        <label for="a-tema">Sobre qué necesitas orientación</label>
+        <select id="a-tema">
+          <option>Violencia o maltrato</option>
+          <option>Medidas de protección</option>
+          <option>Divorcio, custodia o manutención</option>
+          <option>Reconocimiento de paternidad</option>
+          <option>Acoso o despido en el trabajo</option>
+          <option>Otro tema</option>
+        </select>
+        <label for="a-lugar">Estado o ciudad donde estás</label>
+        <input id="a-lugar" maxlength="80">
+        <label for="a-seguro">Cuándo y cómo es seguro responderte</label>
+        <input id="a-seguro" maxlength="160" placeholder="Solo mensajes, de 9 a 11 de la mañana">
+        <label for="a-mensaje">Qué está pasando</label>
+        <textarea id="a-mensaje" rows="5" maxlength="1500" required></textarea>
+        <div class="botones">
+          <button class="boton" name="via" value="whatsapp">Continuar en WhatsApp</button>
+          <button class="boton linea" name="via" value="correo">Continuar por correo</button>
+        </div>
+        <p class="aviso" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="podcast" class="negro">
+    <div class="ancho">
+      <h2>El podcast, en vivo</h2>
+      <div class="dos emision">
+        <div id="reproductor"></div>
+        <div id="proxima"></div>
+      </div>
+      <h3 class="separado">Calendario de transmisiones</h3>
+      <div class="dos agenda">
+        <div>
+          <div class="mes">
+            <button id="mes-antes" type="button" aria-label="Mes anterior">Anterior</button>
+            <strong id="mes-titulo" aria-live="polite"></strong>
+            <button id="mes-despues" type="button" aria-label="Mes siguiente">Siguiente</button>
+          </div>
+          <div id="rejilla"></div>
+        </div>
+        <div id="lista-transmisiones"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="ancho">
+      <h2>Galería de videos</h2>
+      <div id="temas-video" class="opciones" role="group" aria-label="Tema del video"></div>
+      <div id="lista-videos"></div>
+    </div>
+  </section>
+
+  <section id="apoyar" class="lila">
+    <div class="ancho">
+      <h2>Haz posible que otra mujer sea escuchada</h2>
+      <div class="dos apoyo">
+        <form id="form-suscripcion">
+          <h3>Suscríbete</h3>
+          <p>Te avisamos de las próximas transmisiones y de los cambios en las leyes.</p>
+          <label for="s-nombre">Nombre (opcional)</label>
+          <input id="s-nombre" autocomplete="name" maxlength="100">
+          <label for="s-correo">Correo electrónico</label>
+          <input id="s-correo" type="email" autocomplete="email" maxlength="254" required>
+          <label class="casilla" for="s-acepto"><input id="s-acepto" type="checkbox" required> <span>Acepto recibir estos correos. Puedo pedir la baja cuando quiera.</span></label>
+          <button class="boton">Suscribirme</button>
+          <p class="aviso" role="status"></p>
+        </form>
+        <div class="vias">
+          <article><h3>Dona</h3><p>Tu aporte sostiene las asesorías y la producción del podcast.</p><div id="donaciones"></div></article>
+          <article><h3>Colabora</h3><p>Si eres abogada, psicóloga, comunicadora o tienes una historia que contar, súmate como invitada o voluntaria.</p><a data-wa="Hola, quiero colaborar con Entre Voces y Soluciones.">Quiero colaborar</a></article>
+          <article><h3>Patrocina</h3><p>Tu marca puede acompañar una transmisión o una temporada completa del podcast.</p><a data-wa="Hola, me interesa patrocinar el podcast Entre Voces y Soluciones.">Quiero patrocinar</a></article>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="negro">
+  <div class="ancho">
+    <img src="img/sello.webp" alt="" width="110" height="110" loading="lazy">
+    <div>
+      <p class="firma">Entre Voces y Soluciones</p>
+      <p>Con corazón de mujer y fuerza de ley.</p>
+    </div>
+    <div>
+      <p><a data-tel></a><br><a data-correo></a></p>
+      <p id="redes"></p>
+    </div>
+    <p><a href="#panel">Acceso del equipo</a></p>
+  </div>
+</footer>
+</div>
+
+<main id="panel" hidden></main>
+
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/almacen.js"></script>
+<script src="js/app.js"></script>
+<script src="js/panel.js"></script>
+</body>
+</html>

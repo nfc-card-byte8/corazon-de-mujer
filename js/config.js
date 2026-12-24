@@ -1,0 +1,12 @@
+// Datos de contacto y conexión. Es lo único que hay que tocar para poner la web en marcha.
+window.EVS_CONFIG = {
+  correo: "entrevocesysoluciones.tv@gmail.com",
+  telefono: "0412-9163080",
+  whatsapp: "584129163080", // formato internacional, sin + ni guiones
+
+  // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
+  // NUNCA pongas aquí la clave "service_role".
+  // Mientras estén vacías, la web funciona en modo de prueba con ejemplos.
+  supabaseUrl: "",
+  supabaseAnonKey: ""
+};

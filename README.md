@@ -1,1 +1,33 @@
-# corazon-de-mujer
+# Entre Voces y Soluciones
+
+Web de orientación legal para mujeres en Venezuela: leyes explicadas, canales de ayuda, asesoría, podcast en vivo, calendario, videos, suscripciones y donaciones.
+
+No necesita compilación. Para verla en local: `npx serve .` y abrir la dirección que indique.
+
+## Qué hay en cada sitio
+
+| Archivo | Contenido |
+| --- | --- |
+| `js/config.js` | Teléfono, correo y conexión con Supabase |
+| `js/datos.js` | Leyes, formas de violencia y directorio de ayuda, con su fuente |
+| `index.html`, `css/estilos.css`, `js/app.js` | La web pública |
+| `js/panel.js` | El panel del equipo (`#panel`) |
+| `supabase/esquema.sql` | La base de datos y sus permisos |
+
+## Modo de prueba
+
+Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo" y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo.
+
+## Conectar la base de datos
+
+1. Crea un proyecto en [Supabase](https://supabase.com).
+2. En SQL Editor, pega `supabase/esquema.sql` y ejecútalo.
+3. En Authentication, crea un usuario por cada persona del equipo y desactiva el registro público.
+4. Copia el identificador (UID) de cada usuario y ejecútalo en SQL Editor: `insert into public.equipo (usuario) values ('UID');`
+5. Copia la URL del proyecto y la clave pública (`anon`) en `js/config.js`. Nunca uses ahí la clave `service_role`.
+
+## Mantener los datos de ayuda
+
+Los usan mujeres en riesgo. Llama a cada número antes de publicar y al menos cada tres meses, corrige `js/datos.js` y actualiza el campo `revisado`.
+
+El formulario de asesoría no guarda nada: abre WhatsApp o el correo con el texto escrito.

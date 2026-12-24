@@ -214,3 +214,5 @@ footer p{margin:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #panel .hoja h3{margin-bottom:14px}
 @media(max-width:600px){#panel .fila{grid-template-columns:minmax(0,1fr)}}
+.separado-p{margin:36px 0 0}
+#videos a.boton,#panel a.boton{color:#fff}

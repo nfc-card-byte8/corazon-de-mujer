@@ -3,6 +3,8 @@ window.EVS_CONFIG = {
   correo: "entrevocesysoluciones.tv@gmail.com",
   telefono: "0412-9163080",
   whatsapp: "584129163080", // formato internacional, sin + ni guiones
+  youtube: "https://www.youtube.com/@EntreVocesSoluciones",
+  youtubeCanalId: "UCW42l-RURFzTrYEIhkMQAvA", // permite mostrar el directo del canal sin pegar enlace
 
   // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
   // NUNCA pongas aquí la clave "service_role".

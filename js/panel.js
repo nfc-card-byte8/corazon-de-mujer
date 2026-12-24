@@ -63,12 +63,12 @@
   async function vistaVivo() {
     const a = await A.ajustes();
     return [h("h3", { textContent: a.en_vivo ? "La web muestra que están en vivo" : "Ahora no están en vivo" }),
-      h("p", { textContent: "Empieza la transmisión en tu plataforma, pega aquí el enlace y activa el directo. Si es de YouTube se verá dentro de la web; si es de otra red aparecerá un botón para abrirla." }),
-      formulario([campo("p-vivo-enlace", "Enlace de la transmisión", { type: "url", value: a.enlace_vivo || "", placeholder: "https://www.youtube.com/live/…" }),
+      h("p", { textContent: "Empieza la transmisión en el canal de YouTube, marca «Estamos en vivo» y guarda: se verá dentro de la web. Pega un enlace solo si transmites en otra red o quieres mostrar un video concreto. Al terminar, desmarca la casilla." }),
+      formulario([campo("p-vivo-enlace", "Enlace de la transmisión (opcional)", { type: "url", value: a.enlace_vivo || "", placeholder: "https://www.youtube.com/live/…" }),
         h("label", { className: "casilla", htmlFor: "p-vivo" }, h("input", { id: "p-vivo", type: "checkbox", checked: Boolean(a.en_vivo) }), h("span", { textContent: "Estamos en vivo" }))],
       "Guardar", async () => {
         const enlace = valor("p-vivo-enlace"), vivo = $("p-vivo").checked;
-        if (vivo && !seguro(enlace)) throw new Error("Pega un enlace que empiece por https://");
+        if (enlace && !seguro(enlace)) throw new Error("Pega un enlace que empiece por https://");
         await A.guardarAjustes({ ...await A.ajustes(), en_vivo: vivo, enlace_vivo: enlace });
       })];
   }
@@ -138,7 +138,7 @@
       filas.map(i => [campo(`p-metodo-${i}`, `Método ${i + 1}`, { value: d[i]?.metodo || "", placeholder: "Pago móvil, Zelle, PayPal…", maxLength: 60 }),
         campo(`p-datos-${i}`, `Datos del método ${i + 1}`, { value: d[i]?.datos || "", rows: 3, maxLength: 400 }, "textarea")]),
       h("h3", { className: "separado", textContent: "Redes sociales" }),
-      REDES.map(r => campo(`p-red-${r}`, r, { type: "url", value: a.redes?.[r] || "", placeholder: "https://" }))
+      REDES.map(r => campo(`p-red-${r}`, r, { type: "url", value: a.redes?.[r] || (r === "YouTube" ? window.EVS_CONFIG.youtube : ""), placeholder: "https://" }))
     ], "Guardar", async () => A.guardarAjustes({ ...await A.ajustes(),
       donaciones: filas.map(i => ({ metodo: valor(`p-metodo-${i}`), datos: valor(`p-datos-${i}`) })).filter(x => x.metodo && x.datos),
       redes: Object.fromEntries(REDES.map(r => [r, valor(`p-red-${r}`)]).filter(([, u]) => u)) }));

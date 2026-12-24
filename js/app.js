@@ -32,7 +32,7 @@ window.EVS = (() => {
     } catch { return null; }
   };
   const marcoYoutube = (id, titulo, auto) => h("iframe", {
-    src: `https://www.youtube-nocookie.com/embed/${id}?rel=0${auto ? "&autoplay=1" : ""}`, title: titulo,
+    src: `https://www.youtube-nocookie.com/embed/${id ? `${id}?rel=0` : `live_stream?channel=${C.youtubeCanalId}`}${auto ? "&autoplay=1" : ""}`, title: titulo,
     allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin"
   });
   const ejemplo = (x) => x.ejemplo && h("span", { className: "ejemplo", textContent: "Ejemplo" });
@@ -57,6 +57,7 @@ window.EVS = (() => {
   addEventListener("keydown", (e) => { if (e.key === "Escape") alternar(false); });
   document.querySelectorAll("[data-tel]").forEach(a => { a.href = wa(); a.textContent = `WhatsApp ${C.telefono}`; a.target = "_blank"; a.rel = "noopener"; });
   document.querySelectorAll("[data-correo]").forEach(a => { a.href = `mailto:${C.correo}`; a.textContent = C.correo; });
+  document.querySelectorAll("[data-youtube]").forEach(a => { a.href = C.youtube; a.target = "_blank"; a.rel = "noopener"; });
   document.querySelectorAll("[data-wa]").forEach(a => { a.href = wa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
   // Leyes
@@ -123,18 +124,20 @@ window.EVS = (() => {
 
   function pintarEmision() {
     const t = futuras()[0], caja = $("reproductor");
-    const enlace = ajustes.en_vivo && seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null;
+    // Sin enlace propio se muestra el directo que tenga abierto el canal de YouTube.
+    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null;
+    const enlace = ajustes.en_vivo ? propio || (C.youtubeCanalId && `${C.youtube}/live`) : null;
     if (caja.dataset.enlace !== (enlace || "nada")) {
       caja.dataset.enlace = enlace || "nada";
       const yt = enlace && idYoutube(enlace);
-      caja.replaceChildren(yt ? marcoYoutube(yt, "Transmisión en vivo") : h("div", {},
+      caja.replaceChildren(yt || (enlace && !propio) ? marcoYoutube(yt, "Transmisión en vivo") : h("div", {},
         h("img", { src: "img/sello.webp", alt: "" }),
         enlace ? h("a", { className: "boton", href: enlace, target: "_blank", rel: "noopener", textContent: "Ver la transmisión en vivo" })
           : h("p", { textContent: "Aquí verás la transmisión cuando estemos en vivo." })));
     }
     if (enlace) {
       $("proxima").replaceChildren(h("span", { className: "envivo", textContent: "En vivo" }),
-        h("p", { className: "cuenta", textContent: "Estamos transmitiendo ahora" }));
+        h("p", { className: "cuenta", textContent: "Estamos transmitiendo ahora" }), externo(enlace, "Abrir la transmisión en otra pestaña"));
     } else if (t) {
       const min = Math.max(0, Math.round((new Date(t.inicio) - Date.now()) / 6e4)), d = Math.floor(min / 1440), hs = Math.floor(min % 1440 / 60);
       const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -214,7 +217,7 @@ window.EVS = (() => {
     const d = ajustes.donaciones || [];
     $("donaciones").replaceChildren(...(d.length ? [h("dl", {}, d.map(x => [h("dt", { textContent: x.metodo }), h("dd", { textContent: x.datos })]))] : []),
       externo(wa("Hola, quiero hacer una donación a Entre Voces y Soluciones."), d.length ? "Avisar de mi donación" : "Pedir los datos para donar"));
-    $("redes").replaceChildren(...Object.entries(ajustes.redes || {}).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
+    $("redes").replaceChildren(...Object.entries({ YouTube: C.youtube, ...ajustes.redes }).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
   }
 
   async function cargar() {

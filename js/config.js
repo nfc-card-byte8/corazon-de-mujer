@@ -3,8 +3,8 @@ window.EVS_CONFIG = {
   correo: "entrevocesysoluciones.tv@gmail.com",
   telefono: "0412-9163080",
   whatsapp: "584129163080", // formato internacional, sin + ni guiones
-  youtube: "https://www.youtube.com/channel/UCIV1sDaE-mt_y2GTwgrqyBQ",
-  youtubeCanalId: "UCW42l-RURFzTrYEIhkMQAvA", // canal desde el que se transmite (@EntreVocesSoluciones); puede ser distinto del botón de YouTube
+  youtube: "https://www.youtube.com/@EntreVocesSoluciones",
+  youtubeCanalId: "UCW42l-RURFzTrYEIhkMQAvA", // canal desde el que se transmite (@EntreVocesSoluciones)
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
   tiktok: "https://www.tiktok.com/@entre.voces.soluc",
 

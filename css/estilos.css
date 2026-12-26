@@ -118,6 +118,7 @@ main .titular:not(:first-child){margin:44px 0 14px}
 #bajo-video{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:14px}
 #bajo-video:empty{display:none}
 #bajo-video p{margin:0}
+#bajo-video .dato{font-size:.72rem}
 .envivo{background:var(--rojo);color:#fff;font-weight:700;padding:2px 12px;border-radius:999px}
 
 .emision{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:28px;align-items:center;padding:20px 0;border-top:1px solid var(--linea)}

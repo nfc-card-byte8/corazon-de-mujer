@@ -8,7 +8,7 @@ window.EVS_CONFIG = {
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
   tiktok: "https://www.tiktok.com/@entre.voces.soluc",
 
-  precio: "2,99 $",
+  precio: "2,99 $ al mes",
   videoPortada: "https://www.youtube.com/shorts/rEWa6P7uDV0", // se ve dentro del círculo del inicio; el equipo puede cambiarlo en el panel
 
   // Se copian de Supabase (Project Settings, API Keys). La clave pública (sb_publishable_… o "anon") puede verse sin riesgo.

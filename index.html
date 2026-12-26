@@ -47,7 +47,7 @@
   <a class="marca" href="#inicio"><img src="img/logo.webp" alt="" width="60" height="60"> <span>Entre Voces &amp; Soluciones</span></a>
   <div class="accesos">
     <a data-soporte><svg aria-hidden="true"><use href="#i-soporte"/></svg>Soporte técnico</a>
-    <a href="#suscripcion"><svg aria-hidden="true"><use href="#i-persona"/></svg>Suscripción</a>
+    <a href="#cuenta"><svg aria-hidden="true"><use href="#i-persona"/></svg>Iniciar sesión</a>
     <a href="#panel"><svg aria-hidden="true"><use href="#i-equipo"/></svg>Administrador</a>
   </div>
 </header>
@@ -220,6 +220,24 @@
       <p class="dato">Fuentes: ley de 2021 y <a href="https://venezuela.unfpa.org/sites/default/files/pub-pdf/2025-09/Digital_2GuiaViolenciaPsicologica_V3.pdf" target="_blank" rel="noopener">guía de UNFPA Venezuela, 2025</a>.</p>
     </section>
 
+    <section id="v-cuenta" class="cuenta" hidden>
+      <h1>Iniciar sesión</h1>
+      <form id="form-cuenta">
+        <label for="i-correo">Correo electrónico</label>
+        <input id="i-correo" type="email" autocomplete="username" maxlength="254" required>
+        <label for="i-clave">Contraseña</label>
+        <input id="i-clave" type="password" autocomplete="current-password" required>
+        <button class="boton">Entrar</button>
+        <p class="aviso" role="status"></p>
+        <p>¿No tienes cuenta? <a href="#suscripcion">Suscríbete</a></p>
+        <p>¿Olvidaste tu contraseña? <a data-soporte>Escribe a soporte técnico</a></p>
+      </form>
+      <div id="cuenta-abierta" hidden>
+        <p>Tu sesión está abierta en este dispositivo. Ciérrala si lo usa alguien más.</p>
+        <div class="botones"><a class="boton" id="ir-panel" href="#panel">Ir al administrador</a> <button id="cerrar-sesion" class="boton linea" type="button">Cerrar sesión</button></div>
+      </div>
+    </section>
+
     <section id="v-panel" hidden></section>
   </main>
 
@@ -252,6 +270,7 @@
   <button id="mas" type="button"><svg aria-hidden="true"><use href="#i-menu"/></svg>Más</button>
 </nav>
 <dialog id="hoja-mas" aria-label="Más apartados">
+  <a href="#cuenta">Iniciar sesión</a>
   <a href="#nosotros">Quiénes somos</a>
   <a href="#galeria">Galería</a>
   <a href="#suscripcion">Suscripción y donaciones</a>

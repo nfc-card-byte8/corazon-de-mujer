@@ -24,6 +24,7 @@ Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos 
 1. Crea un proyecto en [Supabase](https://supabase.com).
 2. En SQL Editor, pega `supabase/esquema.sql` y ejecútalo. También crea el depósito `imagenes` para las fotos del panel.
 3. En Authentication, crea un usuario por cada persona del equipo y desactiva el registro público.
+   Quien tenga usuario entra por "Iniciar sesión". Para una suscriptora, créalo igual, pero sin el paso 4: solo ese paso da acceso al panel.
 4. Copia el identificador (UID) de cada usuario y ejecútalo en SQL Editor: `insert into public.equipo (usuario) values ('UID');`
 5. Copia la URL del proyecto y la clave pública (`anon`) en `js/config.js`. Nunca uses ahí la clave `service_role`.
 

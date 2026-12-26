@@ -2,7 +2,7 @@ window.EVS = (() => {
   const C = window.EVS_CONFIG, D = window.EVS_DATOS, A = window.EVS_ALMACEN;
   const $ = (id) => document.getElementById(id);
   const ZONA = "America/Caracas";
-  const VISTAS = ["inicio", "programacion", "leyes", "nosotros", "asesorias", "contacto", "galeria", "suscripcion", "ayuda", "panel"];
+  const VISTAS = ["inicio", "programacion", "leyes", "nosotros", "asesorias", "contacto", "galeria", "suscripcion", "ayuda", "cuenta", "panel"];
 
   // Crea un elemento. Todo texto entra como texto, nunca como HTML.
   function h(etiqueta, props = {}, ...hijos) {
@@ -82,6 +82,7 @@ window.EVS = (() => {
     if (vista === "inicio") pintarInicio(); else vaciarReproductor();
     if (vista !== "galeria") pintarVideos();
     if (vista === "contacto") pintarMapa();
+    if (vista === "cuenta") pintarCuenta();
     if (cambia) { scrollTo(0, 0); $("contenido").focus({ preventScroll: true }); }
   }
 
@@ -351,6 +352,24 @@ window.EVS = (() => {
     catch { aviso.textContent = "No se pudo enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo."; }
     boton.disabled = false;
   };
+  // Cuenta: la misma entrada sirve para suscriptoras y equipo. Lo que puede hacer cada una lo decide la base de datos.
+  async function pintarCuenta() {
+    let estado = "fuera";
+    if (!A.prueba) try { estado = await A.sesion(); } catch {}
+    $("form-cuenta").hidden = estado !== "fuera";
+    $("cuenta-abierta").hidden = estado === "fuera";
+    $("ir-panel").hidden = estado !== "equipo";
+  }
+  $("form-cuenta").onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target, aviso = form.querySelector(".aviso"), boton = form.querySelector(".boton");
+    if (A.prueba) { aviso.textContent = "Las cuentas se activarán cuando la web tenga su base de datos."; return; }
+    boton.disabled = true; aviso.textContent = "";
+    try { await A.entrar(v("i-correo"), $("i-clave").value); form.reset(); await pintarCuenta(); }
+    catch (err) { aviso.textContent = err.code === "invalid_credentials" ? "El correo o la contraseña no son correctos." : "No se pudo entrar. Revisa tu conexión e inténtalo de nuevo."; }
+    boton.disabled = false;
+  };
+  $("cerrar-sesion").onclick = async () => { await A.salir(); pintarCuenta(); };
   function pintarSuscripcion() {
     const d = ajustes.donaciones || [], t = textos();
     $("precio").textContent = t.precio || C.precio;

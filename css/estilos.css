@@ -202,6 +202,9 @@ main .titular:not(:first-child){margin:44px 0 14px}
 
 #precio{font-variant-numeric:lining-nums;font:300 clamp(2.6rem,6vw,3.8rem)/1.1 var(--titulo);color:var(--bronce);margin:14px 0}
 #texto-suscripcion{white-space:pre-line}
+.cuenta{max-width:420px;margin-inline:auto}
+.cuenta h1{margin-bottom:22px}
+.cuenta form p{margin:0}
 .donar{margin:48px 0 0;padding:clamp(26px,5vw,52px);background:var(--velo);border-radius:16px}
 .donar h2{margin-top:0}
 .cita{font:300 1.35rem/1.5 var(--titulo);max-width:36em}

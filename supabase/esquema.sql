@@ -3,8 +3,10 @@
 -- Todos pueden leer la programación, los videos, las noticias, las fotos, el equipo, la publicidad y los ajustes.
 -- Solo las personas de la tabla "equipo" pueden cambiarlos o ver las suscripciones.
 
+-- "soporte" da acceso a Soporte técnico además de Administrador.
 create table public.equipo (
-  usuario uuid primary key references auth.users (id) on delete cascade
+  usuario uuid primary key references auth.users (id) on delete cascade,
+  soporte boolean not null default false
 );
 
 create table public.transmisiones (
@@ -84,6 +86,19 @@ create unique index suscripciones_correo on public.suscripciones (lower(correo))
 create function public.es_equipo() returns boolean
 language sql stable security definer set search_path = ''
 as $$ select exists (select 1 from public.equipo where usuario = (select auth.uid())) $$;
+
+-- El contacto y el aviso general solo los cambia soporte técnico.
+create function public.cuidar_ajustes() returns trigger
+language plpgsql security definer set search_path = ''
+as $$ begin
+  if (new.datos -> 'contacto', new.datos -> 'aviso') is distinct from (old.datos -> 'contacto', old.datos -> 'aviso')
+    and auth.uid() is not null
+    and not exists (select 1 from public.equipo where usuario = auth.uid() and soporte)
+  then raise exception 'Solo soporte técnico puede cambiar esto';
+  end if;
+  return new;
+end $$;
+create trigger cuidar_ajustes before update on public.ajustes for each row execute function public.cuidar_ajustes();
 
 -- Suscribe sin revelar si un correo ya estaba en la lista.
 create function public.suscribir(correo text, nombre text default '') returns void

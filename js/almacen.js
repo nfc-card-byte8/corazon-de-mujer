@@ -58,11 +58,12 @@ window.EVS_ALMACEN = (() => {
         if (error) throw error;
         return deposito.getPublicUrl(nombre).data.publicUrl;
       },
-      async sesion() {
+      async sesion(zona = "administrador") {
         const b = await base();
         const { data } = await b.auth.getSession();
         if (!data.session) return "fuera";
-        return (await pedir(c => c.from("equipo").select("usuario"))).length ? "equipo" : "sin-permiso";
+        const [persona] = await pedir(c => c.from("equipo").select("soporte"));
+        return persona && (zona !== "soporte" || persona.soporte) ? "equipo" : "sin-permiso";
       },
       async entrar(email, password) {
         const { error } = await (await base()).auth.signInWithPassword({ email, password });

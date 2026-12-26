@@ -15,8 +15,8 @@ window.EVS_CONFIG = {
   // Al conectar Supabase dejan de usarse y cada persona del equipo entra con su correo y contraseña.
   clavesPrueba: { administrador: "1111", soporte: "123Pb" },
 
-  // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
-  // NUNCA pongas aquí la clave "service_role".
+  // Se copian de Supabase (Project Settings, API Keys). La clave pública (sb_publishable_… o "anon") puede verse sin riesgo.
+  // NUNCA pongas aquí la clave secreta (sb_secret_… o "service_role").
   // Mientras estén vacías, la web funciona en modo de prueba con ejemplos.
   supabaseUrl: "",
   supabaseAnonKey: ""

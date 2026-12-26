@@ -188,7 +188,7 @@
   }
   const SIN_ACCESO = {
     error: "No hay conexión con la base de datos. Inténtalo en unos minutos.",
-    "sin-permiso": "Tu cuenta existe, pero todavía no forma parte del equipo. Pide a quien administra la web que la añada."
+    "sin-permiso": "Tu cuenta no tiene permiso para este panel. Pide a quien administra la web que te lo dé."
   };
 
   async function pintar() {

@@ -61,12 +61,16 @@ form>.boton{align-self:flex-start;margin-top:14px}
 #salir{display:none;position:fixed;right:92px;bottom:29px;z-index:11;min-height:44px;padding:4px 20px;border:1px solid var(--rojo);border-radius:999px;background:#fff;color:var(--rojo);font-weight:700}
 :is([data-vista=leyes],[data-vista=asesorias],[data-vista=ayuda]) #salir{display:block}
 #salir:hover{background:var(--rojo);color:#fff}
-.cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:18px}
-.marca{display:flex;align-items:center;gap:16px;color:var(--tinta);text-decoration:none;font:300 1.75rem/1 var(--titulo)}
+.cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px max(28px,calc(50% - 612px));background:#94702a;color:#fff}
+.marca{display:flex;align-items:center;gap:16px;color:#fff;text-decoration:none;font:400 1.75rem/1 var(--titulo)}
 .marca img{width:60px;height:60px;border-radius:50%}
 .accesos{display:flex;gap:26px}
-.accesos a{display:grid;justify-items:center;gap:3px;font-size:.88rem;text-decoration:none;color:var(--suave)}
-.accesos a:hover{color:var(--bronce)}
+.accesos a{display:grid;justify-items:center;gap:3px;font-size:.92rem;font-weight:500;text-decoration:none;color:#fff}
+.marca:hover{color:#fff}
+.accesos a:hover{color:#fff;text-decoration:underline}
+.cabecera :focus-visible{outline-color:#fff}
+/* El brillo queda entre el nombre y los accesos, para no restar contraste al texto. */
+@media(min-width:1200px){.cabecera{background:linear-gradient(100deg,#8f6a26 0,#94702a 34%,#d0ad66 52%,#94702a 70%,#8f6a26 100%)}}
 
 .estructura{display:grid;grid-template-columns:minmax(0,1fr);border-top:1px solid var(--linea);min-height:70vh}
 #menu{display:flex;border-bottom:1px solid var(--linea)}
@@ -268,7 +272,7 @@ dialog h2{margin-bottom:12px}
   .estructura,[data-vista=inicio] .estructura{display:block}
   [data-vista=inicio] #lateral{border:0;border-top:1px solid var(--linea);padding:28px 0 36px}
   main,[data-vista=inicio] main{padding:22px 0 40px}
-  .cabecera{padding-block:12px}
+  .cabecera{padding:12px 18px}
   .marca{font-size:1.3rem;gap:12px}
   .marca img{width:48px;height:48px}
   .dos,.con-lado,.perfil,#lista-ayuda li{grid-template-columns:minmax(0,1fr)}

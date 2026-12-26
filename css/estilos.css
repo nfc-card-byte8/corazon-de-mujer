@@ -56,7 +56,6 @@ form>.boton{align-self:flex-start;margin-top:14px}
 .redes a:hover{color:var(--bronce)}
 .redes i{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--linea);border-radius:14px;background:#fff}
 .redes a:hover i{border-color:var(--oro)}
-.redes .hueco i{border:0;background:none;height:34px}
 
 /* La salida rápida solo aparece donde se habla de violencia. */
 #salir{display:none;position:fixed;right:92px;bottom:29px;z-index:11;min-height:44px;padding:4px 20px;border:1px solid var(--rojo);border-radius:999px;background:#fff;color:var(--rojo);font-weight:700}

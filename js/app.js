@@ -268,7 +268,7 @@ window.EVS = (() => {
   function pintarRedes() {
     document.querySelectorAll("[data-redes]").forEach(caja => caja.replaceChildren(...Object.entries(redes()).filter(([n, u]) => seguro(u) || (n === "TikTok" && A.prueba)).map(([n, u]) => {
       const dentro = [h("i", {}, icono(n.toLowerCase())), n];
-      return seguro(u) ? h("a", { href: u, target: "_blank", rel: "noopener" }, dentro) : h("span", { className: "hueco" }, h("i", {}, icono("tiktok")), "Falta: perfil");
+      return seguro(u) ? h("a", { href: u, target: "_blank", rel: "noopener" }, dentro) : h("a", { title: "Falta la dirección del perfil" }, dentro);
     })));
   }
   let leaflet, mapa;

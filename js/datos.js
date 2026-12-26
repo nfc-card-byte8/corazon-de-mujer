@@ -30,35 +30,54 @@ window.EVS_DATOS = {
     ["Inducción al suicidio", "Empujar a una mujer a quitarse la vida mediante la violencia o el maltrato."]
   ],
 
+  // pdf: true cuando el enlace abre un PDF.
   leyes: [
+    { nombre: "Ley Orgánica sobre el Derecho de las Mujeres a una Vida Libre de Violencia", tema: "Violencia", gaceta: "Gaceta Oficial 6.667 Extraordinario, 16 de diciembre de 2021", pdf: true, claves: "ciberacoso maltrato golpes violacion amenazas acoso insultos control celos femicidio pareja", formas: true,
+      resumen: "Es la ley principal. Reconoce 25 formas de violencia, muchas de ellas sin un solo golpe, y las medidas que puedes pedir para protegerte.",
+      puntos: ["Puedes denunciar de palabra, por escrito o en lengua de señas, con o sin abogada (art. 90).", "Pueden ordenar que el agresor salga de la vivienda o que no se te acerque (art. 106).", "La asistencia jurídica gratuita a las víctimas es responsabilidad del Estado (art. 6)."],
+      enlace: "https://accesoalajusticia.org/wp-content/uploads/2025/11/GOE_6.667.pdf" },
     { nombre: "Constitución de la República", tema: "Igualdad", gaceta: "Artículos 21, 75, 76, 77 y 88",
       resumen: "Es la norma más alta del país. Ninguna otra ley puede quitarte estos derechos.",
       puntos: ["Prohíbe la discriminación por sexo (art. 21).", "Las relaciones familiares se basan en la igualdad y el respeto (art. 75).", "Protege la maternidad sea cual sea tu estado civil, y obliga a padre y madre a criar y mantener a sus hijos (art. 76).", "Las uniones estables de hecho que cumplen los requisitos tienen los mismos efectos que el matrimonio (art. 77).", "Reconoce el valor económico del trabajo del hogar (art. 88)."],
-      enlace: "https://venezuela.justia.com/federales/constitucion-de-la-republica-bolivariana-de-venezuela/titulo-iii/capitulo-v" },
+      enlace: "https://www.constituteproject.org/constitution/Venezuela_2009.pdf?lang=es", pdf: true },
     { nombre: "Reglamento de la Ley por una Vida Libre de Violencia", tema: "Violencia", gaceta: "Decreto 5.456, Gaceta Oficial 7.087 Extraordinario, noviembre de 2026", nuevo: true,
       resumen: "Es muy reciente. Desarrolla la ley principal y organiza cómo deben coordinarse las instituciones y la comunidad.",
       puntos: ["Define conceptos como atención integral, revictimización y reparación.", "Cuando la comunidad interviene en un caso, tu confidencialidad y tus datos deben estar protegidos.", "Prevé un registro de organizaciones especializadas a cargo de INAMUJER."],
       enlace: "https://accesoalajusticia.org/nuevo-reglamento-contra-violencia-hacia-mujeres-venezuela-avances-y-deudas-pendientes/", textoEnlace: "Leer el análisis de Acceso a la Justicia" },
     { nombre: "Ley Orgánica del Trabajo (LOTTT)", tema: "Trabajo", gaceta: "Gaceta Oficial 6.076 Extraordinario, 7 de mayo de 2012",
+      claves: "despido despedida embarazada botaron prenatal postnatal reposo",
       resumen: "Protege tu empleo durante el embarazo y después del parto.",
       puntos: ["No pueden despedirte sin una causa justificada y autorizada desde el inicio del embarazo hasta dos años después del parto (art. 335).", "Tienes seis semanas de descanso antes del parto y veinte después, o más si lo indica un médico (art. 336).", "Si tu puesto pone en riesgo el embarazo, deben trasladarte sin bajarte el salario (art. 334).", "El acoso laboral y el acoso sexual justifican que te retires con indemnización."],
-      enlace: "https://www.ley.com.ve/laboral/lottt-articulo-335-proteccion-especial", textoEnlace: "Leer el artículo 335" },
+      enlace: "https://mronline.org/wp-content/uploads/2018/12/lott_tabloideminciweb.pdf", pdf: true },
     { nombre: "Ley para la Protección de las Familias, la Maternidad y la Paternidad", tema: "Familia", gaceta: "Gaceta Oficial 6.686 Extraordinario, 15 de febrero de 2022",
       resumen: "Ayuda a que el padre asuma su responsabilidad.",
       puntos: ["Puedes indicar quién es el padre al registrar a tu hijo, aunque él no esté presente (arts. 21 y siguientes).", "Si él lo niega, puede pedirse una prueba de ADN gratuita. Negarse a hacerla cuenta como indicio en su contra (art. 28).", "El padre tiene 14 días de licencia pagada (art. 11) y no puede ser despedido sin causa justificada hasta un año después del nacimiento (art. 10)."],
-      enlace: "https://www.undp.org/sites/g/files/zskgke326/files/2026-05/9-leyproteccionfamilias_digital_v1.pdf" },
+      enlace: "https://www.undp.org/sites/g/files/zskgke326/files/2026-05/9-leyproteccionfamilias_digital_v1.pdf", pdf: true },
     { nombre: "Ley de Promoción y Protección de la Lactancia Materna", tema: "Familia", gaceta: "Gaceta Oficial 38.763, 6 de septiembre de 2007",
       resumen: "Reconoce la lactancia como un derecho tuyo y de tu bebé.",
-      puntos: ["El Estado y las familias deben promover, proteger y apoyar la lactancia materna."],
-      enlace: "https://www.inamujer.gob.ve/index.php/marco-juridico/marco-juridico-nacional/", textoEnlace: "Buscarla en el marco jurídico de INAMUJER" },
+      puntos: ["Tienes derecho a amamantar con el apoyo del padre y de la familia (art. 2).", "El Estado debe apoyar la lactancia exclusiva hasta los seis meses y combinada hasta los dos años (art. 2)."],
+      enlace: "https://paho.org/sites/default/files/2021-12/307.pdf", pdf: true },
     { nombre: "Ley contra el Abuso Sexual de Niñas, Niños y Adolescentes", tema: "Niñez", gaceta: "Gaceta Oficial 6.655 Extraordinario, 7 de octubre de 2021",
       resumen: "Previene y castiga el abuso sexual contra menores de edad.",
       puntos: ["Estos delitos no prescriben: se pueden denunciar aunque hayan pasado años (art. 4).", "Se consideran graves violaciones a los derechos humanos (art. 6)."],
-      enlace: "https://www.inamujer.gob.ve/index.php/marco-juridico/marco-juridico-nacional/", textoEnlace: "Buscarla en el marco jurídico de INAMUJER" },
+      enlace: "https://www.undp.org/sites/g/files/zskgke326/files/2026-05/6-prevencionabusosexual_digital_v1.pdf", pdf: true },
     { nombre: "Ley de Igualdad de Oportunidades para la Mujer", tema: "Igualdad", gaceta: "Reformada en octubre de 1999",
       resumen: "Garantiza el ejercicio pleno de los derechos de la mujer y crea el Instituto Nacional de la Mujer (INAMUJER).",
       puntos: ["Busca eliminar las barreras y la discriminación contra la mujer en la educación, el trabajo y la vida pública."],
-      enlace: "https://americalatinagenera.org/wp-content/uploads/2014/06/Venezuela_Ley_de_Igualdad.pdf" }
+      enlace: "https://americalatinagenera.org/wp-content/uploads/2014/06/Venezuela_Ley_de_Igualdad.pdf", pdf: true }
+  ],
+
+  // "claves" son las palabras que llevan a cada pestaña desde el buscador de Asesorías.
+  areas: [
+    { nombre: "Legal", titulo: "Asesoría legal", claves: "abogada abogado ley denuncia denunciar divorcio custodia manutencion pension hijos paternidad adn herencia despido trabajo embarazo acoso violencia maltrato golpes medidas proteccion orden alejamiento" },
+    { nombre: "Psicológica", titulo: "Asesoría psicológica", claves: "psicologa psicologo terapia trauma depresion ansiedad miedo panico insomnio" },
+    { nombre: "Emocional", titulo: "Asesoría emocional", claves: "emociones autoestima duelo ruptura pareja soledad tristeza culpa dependencia" },
+    { nombre: "Emprendimiento", titulo: "Asesoría de emprendimiento", claves: "negocio emprender empresa dinero vender ventas ingresos marca trabajo propio" }
+  ],
+
+  noticias: [
+    { id: "n1", titulo: "Nuevo reglamento de la ley contra la violencia hacia las mujeres", texto: "El Decreto 5.456 desarrolla la ley principal y organiza cómo deben coordinarse las instituciones y la comunidad.", fecha: "2026-11-02", enlace: "https://accesoalajusticia.org/nuevo-reglamento-contra-violencia-hacia-mujeres-venezuela-avances-y-deudas-pendientes/", imagen: "" },
+    { id: "n2", titulo: "36 Puntos Violeta en el país", texto: "Ofrecen orientación legal y acompañamiento psicológico. La línea 0800-MUJERES atiende las 24 horas.", fecha: "2026-11-11", enlace: "https://rnv.gob.ve/puntos-violeta-nuevo-despliegue-nacional-minmujer/", imagen: "" }
   ],
 
   // tipo: "Denunciar" (instituciones) o "Acompañamiento" (organizaciones)

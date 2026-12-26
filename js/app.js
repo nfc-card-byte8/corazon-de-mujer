@@ -2,6 +2,7 @@ window.EVS = (() => {
   const C = window.EVS_CONFIG, D = window.EVS_DATOS, A = window.EVS_ALMACEN;
   const $ = (id) => document.getElementById(id);
   const ZONA = "America/Caracas";
+  const VISTAS = ["inicio", "programacion", "leyes", "nosotros", "asesorias", "contacto", "galeria", "suscripcion", "ayuda", "panel"];
 
   // Crea un elemento. Todo texto entra como texto, nunca como HTML.
   function h(etiqueta, props = {}, ...hijos) {
@@ -12,16 +13,23 @@ window.EVS = (() => {
       else if (k in e && k !== "list") e[k] = v;
       else e.setAttribute(k, v);
     }
-    e.append(...hijos.flat(Infinity).filter(x => x != null && x !== false));
+    e.append(...hijos.flat(Infinity).filter(x => x != null && x !== false && x !== ""));
     return e;
+  }
+  function icono(nombre) {
+    const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"), u = document.createElementNS(NS, "use");
+    s.setAttribute("aria-hidden", "true"); u.setAttribute("href", `#i-${nombre}`); s.append(u);
+    return s;
   }
   const externo = (href, texto) => h("a", { href, target: "_blank", rel: "noopener", textContent: texto });
   const seguro = (u) => /^https:\/\//i.test(u || "");
+  const imagenSegura = (u) => seguro(u) || /^data:image\/jpeg;/.test(u || "");
   const wa = (texto, numero = C.whatsapp) => `https://wa.me/${numero}${texto ? "?text=" + encodeURIComponent(texto) : ""}`;
   const sinAcentos = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const fecha = (f, op) => new Intl.DateTimeFormat("es-VE", { timeZone: ZONA, ...op }).format(new Date(f));
+  const soloFecha = (f) => fecha(f + "T12:00:00-04:00", { day: "numeric", month: "long", year: "numeric" });
   const claveDia = (f) => new Date(f).toLocaleDateString("en-CA", { timeZone: ZONA });
-  const cuando = (t) => `${fecha(t.inicio, { weekday: "long", day: "numeric", month: "long" })}, ${fecha(t.inicio, { hour: "numeric", minute: "2-digit" })}`;
+  const cuando = (t) => `${fecha(t.inicio, { weekday: "long", day: "numeric", month: "long" })}, ${fecha(t.inicio, { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0")}`;
   const fin = (t) => new Date(t.inicio).getTime() + t.duracion_min * 6e4;
   const idYoutube = (u) => {
     try {
@@ -31,6 +39,11 @@ window.EVS = (() => {
       return /^[\w-]{11}$/.test(id || "") ? id : null;
     } catch { return null; }
   };
+  // Lo que aún falta por entregar se ve marcado en el modo de prueba, y no aparece en la web publicada.
+  const hueco = (texto) => A.prueba && h("span", { className: "hueco", textContent: `Falta: ${texto}` });
+  const ejemplo = (x) => x.ejemplo && h("span", { className: "ejemplo", textContent: "Ejemplo" });
+  const sello = () => h("img", { className: "sello", src: "img/logo.webp", alt: "", loading: "lazy" });
+
   const marcoYoutube = (id, titulo, auto) => h("iframe", {
     src: `https://www.youtube-nocookie.com/embed/${id ? `${id}?rel=0` : `live_stream?channel=${C.youtubeCanalId}`}${auto ? "&autoplay=1" : ""}`, title: titulo,
     allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true, referrerPolicy: "strict-origin-when-cross-origin"
@@ -40,61 +53,311 @@ window.EVS = (() => {
     src: `https://player.twitch.tv/?${new URLSearchParams({ channel: C.twitch.split("/").pop(), parent: location.hostname, autoplay: "false" })}`,
     title: "Transmisión en vivo en Twitch", allow: "autoplay; fullscreen", allowFullscreen: true
   });
-  const ejemplo = (x) => x.ejemplo && h("span", { className: "ejemplo", textContent: "Ejemplo" });
 
   function opciones(caja, lista, elegir) {
     const botones = lista.map((texto, i) => h("button", {
       type: "button", textContent: texto, "aria-pressed": String(i === 0),
-      onclick: () => { botones.forEach(b => b.setAttribute("aria-pressed", String(b === botones[i]))); elegir(texto); }
+      onclick: () => { marcar(botones, botones[i]); elegir(texto); }
     }));
     caja.replaceChildren(...botones);
   }
+  const marcar = (botones, activo) => botones.forEach(b => b.setAttribute("aria-pressed", String(b === activo)));
 
-  // Salida rápida, menú y contactos
+  let transmisiones = [], videos = [], noticias = [], fotos = [], personas = [], anuncios = [], ajustes = {};
+  const textos = () => ajustes.textos || {};
+  const futuras = () => transmisiones.filter(t => fin(t) > Date.now());
+  const redes = () => ({ YouTube: C.youtube, Twitch: C.twitch, TikTok: C.tiktok, ...ajustes.redes });
+
+  // Navegación entre apartados
+  let vista = "inicio";
+  function navegar() {
+    const pedida = location.hash.slice(1), nueva = VISTAS.includes(pedida) ? pedida : pedida === "contenido" ? vista : "inicio";
+    const cambia = nueva !== vista;
+    vista = nueva;
+    document.body.dataset.vista = vista;
+    for (const v of VISTAS) $(`v-${v}`).hidden = v !== vista;
+    document.querySelectorAll("#menu a, .pestanas a").forEach(a => a.getAttribute("href") === `#${vista}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    document.querySelectorAll("dialog[open]").forEach(d => d.close());
+    // Al salir del inicio se quita el video, para que no siga sonando sin verse.
+    if (vista === "inicio") pintarInicio(); else vaciarReproductor();
+    if (vista !== "galeria") pintarVideos();
+    if (vista === "contacto") pintarMapa();
+    if (cambia) { scrollTo(0, 0); $("contenido").focus({ preventScroll: true }); }
+  }
+
+  // Salida rápida, menús y contactos
   $("salir").onclick = () => {
     document.documentElement.hidden = true;
     location.replace("https://www.google.com/search?q=clima+caracas");
   };
-  const menu = $("menu"), abrir = $("abrir-menu");
-  const alternar = (si) => { menu.classList.toggle("abierto", si); abrir.setAttribute("aria-expanded", String(si)); };
-  abrir.onclick = () => alternar(!menu.classList.contains("abierto"));
-  menu.onclick = (e) => e.target.closest("a") && alternar(false);
-  addEventListener("keydown", (e) => { if (e.key === "Escape") alternar(false); });
-  document.querySelectorAll("[data-tel]").forEach(a => { a.href = wa(); a.textContent = `WhatsApp ${C.telefono}`; a.target = "_blank"; a.rel = "noopener"; });
-  document.querySelectorAll("[data-correo]").forEach(a => { a.href = `mailto:${C.correo}`; a.textContent = C.correo; });
-  document.querySelectorAll("[data-youtube]").forEach(a => { a.href = C.youtube; a.target = "_blank"; a.rel = "noopener"; });
-  document.querySelectorAll("[data-wa]").forEach(a => { a.href = wa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
+  $("mas").onclick = () => $("hoja-mas").showModal();
+  document.querySelectorAll("[data-cerrar]").forEach(b => { b.onclick = () => b.closest("dialog").close(); });
+  const enlazar = (sel, href, texto) => document.querySelectorAll(sel).forEach(a => {
+    a.href = typeof href === "function" ? href(a) : href;
+    if (texto) a.textContent = texto;
+    if (a.href.startsWith("https:")) { a.target = "_blank"; a.rel = "noopener"; }
+  });
+  enlazar("[data-tel]", wa(), C.telefono);
+  enlazar("[data-tel-icono]", wa());
+  enlazar("[data-soporte]", wa("Hola, necesito soporte técnico con la web de Entre Voces y Soluciones."));
+  enlazar("[data-correo]", `mailto:${C.correo}`, C.correo);
+  enlazar("[data-youtube]", C.youtube);
+  enlazar("[data-wa]", a => wa(a.dataset.wa));
+
+  // Inicio: directo, último video o portada
+  // YouTube y Twitch tienen reproductor; TikTok y otras redes solo enlace.
+  function canalesEnVivo() {
+    if (!ajustes.en_vivo) return [];
+    const elegidos = ajustes.canales_vivo || ["YouTube", "Twitch", "TikTok"];
+    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null, video = propio && idYoutube(propio), tiktok = redes().TikTok;
+    return [
+      elegidos.includes("YouTube") && { nombre: "YouTube", enlace: video ? propio : `${C.youtube}/live`, marco: () => marcoYoutube(video, "Transmisión en vivo en YouTube") },
+      elegidos.includes("Twitch") && { nombre: "Twitch", enlace: C.twitch, marco: marcoTwitch },
+      elegidos.includes("TikTok") && seguro(tiktok) && { nombre: "TikTok", enlace: `${tiktok.split("?")[0].replace(/\/$/, "")}/live` },
+      propio && !video && { nombre: "otra red", enlace: propio }
+    ].filter(Boolean);
+  }
+  const portada = () => h("div", { className: "escudo" }, h("img", { className: "balanza", src: "img/balanza.svg", alt: "" }), h("img", { className: "logo", src: "img/logo.webp", alt: "Con corazón de mujer y fuerza de ley" }));
+  function vaciarReproductor() { $("reproductor").replaceChildren(); delete $("reproductor").dataset.estado; }
+
+  let canalElegido = null;
+  function pintarInicio() {
+    if (vista !== "inicio") return;
+    const caja = $("reproductor"), canales = canalesEnVivo(), video = videos[0];
+    const conMarco = canales.filter(c => c.marco), actual = conMarco.find(c => c.nombre === canalElegido) || conMarco[0];
+    const ahora = transmisiones.find(t => new Date(t.inicio) - 36e5 < Date.now() && fin(t) > Date.now());
+    $("titulo-video").textContent = canales.length ? ahora?.titulo || "Estamos en vivo" : video?.titulo || "Con corazón de mujer y fuerza de ley";
+    // Solo se redibuja si algo cambió, para no cortar lo que alguien está viendo.
+    const estado = JSON.stringify([canales, actual?.nombre, video]);
+    if (caja.dataset.estado !== estado) {
+      caja.dataset.estado = estado;
+      caja.replaceChildren(actual ? actual.marco() : !canales.length && video && !video.ejemplo ? marcoVideo(video) : portada());
+      $("bajo-video").replaceChildren(...(canales.length ? [h("span", { className: "envivo", textContent: "En vivo" }),
+        conMarco.length > 1 && h("div", { className: "opciones", role: "group", "aria-label": "Canal del directo" }, conMarco.map(c => h("button", {
+          type: "button", textContent: `Ver por ${c.nombre}`, "aria-pressed": String(c === actual), onclick: () => { canalElegido = c.nombre; pintarInicio(); }
+        }))), ...canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))] : [video && ejemplo(video)]).filter(Boolean));
+    }
+    const lista = futuras().slice(0, 3);
+    $("proximas").replaceChildren(...(lista.length ? lista.map(t => filaEmision(t, true)) : [h("p", { textContent: "Todavía no hay transmisiones programadas." })]));
+  }
+
+  // Programación
+  function enlaceCalendario(t) {
+    const f = (x) => new Date(x).toISOString().replace(/[-:]|\.\d{3}/g, "");
+    return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: t.titulo, dates: `${f(t.inicio)}/${f(fin(t))}` });
+  }
+  function filaEmision(t, corta) {
+    const foto = h("div", { className: "miniatura" }, imagenSegura(t.imagen) ? h("img", { src: t.imagen, alt: "", loading: "lazy" }) : sello());
+    return h("article", { className: "emision" }, h("div", {},
+      ejemplo(t), h("h3", { textContent: t.titulo }), h("p", { className: "cuando", textContent: cuando(t) }),
+      !corta && [t.invitada && h("p", { textContent: `Con ${t.invitada}` }), t.descripcion && h("p", { textContent: t.descripcion }),
+        t.plataforma && h("p", { className: "dato", textContent: `Plataforma: ${t.plataforma}` }),
+        fin(t) > Date.now() ? externo(enlaceCalendario(t), "Guardar en mi calendario") : seguro(t.enlace) && externo(t.enlace, "Ver la grabación")]), foto);
+  }
+  let mes = claveDia(Date.now()).slice(0, 7), diaElegido = null;
+  function pintarProgramacion() {
+    const [a, m] = mes.split("-").map(Number), primero = new Date(Date.UTC(a, m - 1, 1));
+    const total = new Date(Date.UTC(a, m, 0)).getUTCDate(), hoy = claveDia(Date.now());
+    $("mes-titulo").textContent = new Intl.DateTimeFormat("es-VE", { month: "long", year: "numeric", timeZone: "UTC" }).format(primero);
+    const celdas = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map(x => h("span", { className: "dia-semana", textContent: x }));
+    for (let i = 0; i < (primero.getUTCDay() + 6) % 7; i++) celdas.push(h("span"));
+    for (let d = 1; d <= total; d++) {
+      const clave = `${mes}-${String(d).padStart(2, "0")}`, n = transmisiones.filter(t => claveDia(t.inicio) === clave).length;
+      celdas.push(n ? h("button", {
+        type: "button", textContent: d, "aria-pressed": String(clave === diaElegido), "aria-label": `${d}, ${n === 1 ? "una transmisión" : n + " transmisiones"}`,
+        onclick: () => { diaElegido = diaElegido === clave ? null : clave; pintarProgramacion(); }
+      }) : h("span", { className: clave === hoy ? "hoy" : "", textContent: d }));
+    }
+    $("rejilla").replaceChildren(...celdas);
+    const lista = diaElegido ? transmisiones.filter(t => claveDia(t.inicio) === diaElegido) : futuras();
+    $("lista-transmisiones").replaceChildren(...(lista.length ? lista.map(t => filaEmision(t))
+      : [h("p", { textContent: "Todavía no hay transmisiones programadas. Síguenos en las redes para enterarte de la próxima." })]));
+    $("anuncios").replaceChildren(...[1, 2, 3].map(n => {
+      const x = anuncios.find(y => y.orden === n);
+      if (!x) return h("a", { href: "#suscripcion" }, h("b", { textContent: "Espacio publicitario" }), h("span", { textContent: "Anúnciate aquí" }));
+      const dentro = imagenSegura(x.imagen) ? h("img", { src: x.imagen, alt: x.titulo }) : h("b", { textContent: x.titulo });
+      const clase = imagenSegura(x.imagen) ? "con-imagen" : "";
+      return seguro(x.enlace) ? h("a", { href: x.enlace, target: "_blank", rel: "noopener sponsored", className: clase }, dentro) : h("div", { className: clase }, dentro);
+    }));
+  }
+  const moverMes = (n) => {
+    const [a, m] = mes.split("-").map(Number);
+    mes = new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7); diaElegido = null; pintarProgramacion();
+  };
+  $("mes-antes").onclick = () => moverMes(-1);
+  $("mes-despues").onclick = () => moverMes(1);
 
   // Leyes
-  const formas = D.formas.map(([nombre, texto]) => h("button", {
-    type: "button", textContent: nombre, "aria-pressed": "false",
-    onclick: (e) => {
-      formas.forEach(b => b.setAttribute("aria-pressed", String(b === e.target)));
-      $("forma-detalle").replaceChildren(h("h4", { textContent: nombre }), h("p", { textContent: texto }));
-    }
-  }));
-  $("formas").append(...formas);
-  formas[0].click();
-
   let temaLey = "Todas";
+  function formasDeViolencia() {
+    const detalle = h("div", { className: "forma-detalle", "aria-live": "polite" });
+    const botones = D.formas.map(([nombre, texto]) => h("button", { type: "button", textContent: nombre, "aria-pressed": "false", onclick: (e) => {
+      marcar(botones, e.currentTarget);
+      detalle.replaceChildren(h("h3", { textContent: nombre }), h("p", { textContent: texto }));
+    } }));
+    botones[0].click();
+    return h("details", {}, h("summary", { textContent: "Ver las 25 formas de violencia" }), h("p", { textContent: "Toca la que se parezca a lo que vives (art. 19)." }), h("div", { className: "formas" }, botones), detalle);
+  }
   function pintarLeyes() {
     const q = sinAcentos($("buscar-ley").value.trim());
-    const hay = D.leyes.filter(l => (temaLey === "Todas" || l.tema === temaLey)
-      && (!q || q.split(/\s+/).every(p => sinAcentos([l.nombre, l.tema, l.gaceta, l.resumen, ...l.puntos].join(" ")).includes(p))));
-    $("lista-leyes").replaceChildren(...(hay.length ? hay.map(l => h("details", { open: Boolean(q) && hay.length < 3 },
-      h("summary", {}, h("h4", { textContent: l.nombre }), h("span", { className: "etiqueta", textContent: l.nuevo ? `${l.tema}, nuevo` : l.tema })),
-      h("div", { className: "cuerpo" },
-        h("p", { textContent: l.resumen }),
-        h("ul", {}, l.puntos.map(p => h("li", { textContent: p }))),
-        h("p", { className: "dato", textContent: l.gaceta }),
-        externo(l.enlace, l.textoEnlace || "Leer el texto"))))
-      : [h("p", { className: "vacio", textContent: "Ninguna ley coincide. Prueba con otra palabra o cuéntanos tu caso y te orientamos." })]));
+    const hay = D.leyes.filter(l => (temaLey === "Todas" || l.tema === temaLey) && (!q || q.split(/\s+/).every(p =>
+      sinAcentos([l.nombre, l.claves || "", l.tema, l.gaceta, l.resumen, ...l.puntos, ...(l.formas ? D.formas.flat() : [])].join(" ")).includes(p))));
+    $("lista-leyes").replaceChildren(...(hay.length ? hay.map(l => h("article", { className: "ley" },
+      h("a", { className: "documento", href: l.enlace, target: "_blank", rel: "noopener", "aria-label": `${l.pdf ? "Abrir PDF" : "Abrir enlace"}: ${l.nombre}` }, icono(l.pdf ? "pdf" : "web"), l.pdf ? "PDF" : "Enlace"),
+      h("div", {}, h("h3", { textContent: l.nombre }), l.nuevo && h("span", { className: "nuevo", textContent: "Nuevo" }),
+        h("p", { textContent: l.resumen }), h("p", { className: "dato", textContent: l.gaceta }),
+        h("details", { open: Boolean(q) && hay.length < 3 }, h("summary", { textContent: "Qué te garantiza" }), h("ul", {}, l.puntos.map(p => h("li", { textContent: p })))),
+        l.formas && formasDeViolencia())))
+      : [h("p", { textContent: "Ninguna ley coincide. Prueba con otra palabra o pide una asesoría." })]));
   }
   opciones($("temas-ley"), ["Todas", ...new Set(D.leyes.map(l => l.tema))], t => { temaLey = t; pintarLeyes(); });
   $("buscar-ley").oninput = pintarLeyes;
   pintarLeyes();
 
-  // Canales de ayuda
+  // Quiénes somos y asesorías
+  const retrato = (p) => h("div", { className: "retrato" }, imagenSegura(p?.foto) ? h("img", { src: p.foto, alt: p.nombre, loading: "lazy" }) : h("div", { className: "centro" }, h("div", { style: "display:grid;justify-items:center" }, icono("persona")), hueco("foto")));
+  function pintarNosotros() {
+    const t = textos(), bloque = (titulo, clave, falta) => (t[clave] || A.prueba) && [titulo && h("h2", { textContent: titulo }), t[clave] ? h("p", { textContent: t[clave] }) : h("p", {}, hueco(falta))];
+    $("textos-nosotros").replaceChildren(...[bloque("", "quienes", "presentación del proyecto"), bloque("Misión", "mision", "texto de la misión"), bloque("Visión", "vision", "texto de la visión"), bloque("Objetivos", "objetivos", "lista de objetivos")].flat().filter(Boolean));
+    const faltan = A.prueba ? Math.max(0, 4 - personas.length) : 0;
+    $("equipo").replaceChildren(...personas.map(p => h("li", {}, retrato(p), h("h3", { textContent: p.nombre }), p.cargo && h("p", { className: "dato", textContent: p.cargo }))),
+      ...Array.from({ length: faltan }, () => h("li", {}, retrato(), hueco("nombre"))));
+  }
+
+  let area = "Legal";
+  function pintarAsesorias() {
+    $("areas").replaceChildren(...D.areas.map(a => h("button", { type: "button", textContent: a.nombre, "aria-pressed": String(a.nombre === area), onclick: () => elegirArea(a.nombre) })));
+    const datos = D.areas.find(a => a.nombre === area), gente = personas.filter(p => p.area === area);
+    $("perfiles").replaceChildren(...(gente.length ? gente : [null]).map(p => h("article", { className: "perfil" }, h("div", {},
+      h("h2", { textContent: datos.titulo }),
+      p ? h("p", { className: "nombre", textContent: p.nombre }) : hueco("nombre de quien atiende") || h("p", { textContent: "Escríbenos y te ponemos en contacto con la persona adecuada." }),
+      (p?.perfil || A.prueba) && h("h3", { textContent: "Perfil profesional" }), p?.perfil ? h("p", { textContent: p.perfil }) : hueco("perfil profesional")),
+      (p?.foto || A.prueba) && retrato(p))));
+    $("a-tema").value = datos.titulo;
+  }
+  function elegirArea(a) { area = a; $("aviso-busqueda").textContent = ""; pintarAsesorias(); }
+  $("a-tema").append(...D.areas.map(a => h("option", { textContent: a.titulo })));
+  $("a-tema").onchange = (e) => elegirArea(D.areas.find(a => a.titulo === e.target.value).nombre);
+  $("buscar-asesoria").oninput = (e) => {
+    const q = sinAcentos(e.target.value.trim());
+    if (q.length < 3) { $("aviso-busqueda").textContent = ""; return; }
+    const palabras = q.split(/\s+/).filter(p => p.length > 2);
+    const puntos = (a) => { const t = sinAcentos([a.nombre, a.claves, ...personas.filter(p => p.area === a.nombre).flatMap(p => [p.nombre, p.perfil])].join(" ")); return palabras.filter(p => t.includes(p)).length; };
+    const mejor = [...D.areas].sort((x, y) => puntos(y) - puntos(x))[0];
+    if (puntos(mejor)) { elegirArea(mejor.nombre); $("aviso-busqueda").textContent = `Te puede ayudar la ${mejor.titulo.toLowerCase()}.`; }
+    else $("aviso-busqueda").textContent = "No encontramos ese tema. Cuéntanoslo en el formulario y te orientamos.";
+  };
+
+  // Formularios que abren WhatsApp o el correo con el texto listo. Aquí no se guarda nada.
+  function prepararMensaje(e, texto, asunto) {
+    e.preventDefault();
+    const correo = e.submitter?.value === "correo";
+    const enlace = h("a", correo ? { href: `mailto:${C.correo}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(texto)}` }
+      : { href: wa(texto), target: "_blank", rel: "noopener" });
+    enlace.textContent = correo ? "Abrir el correo" : "Abrir WhatsApp";
+    enlace.click();
+    e.target.querySelector(".aviso").replaceChildren("Falta un paso: pulsa enviar en la ventana que se abrió. Si no se abrió, usa este enlace: ", enlace);
+  }
+  const v = (id) => $(id).value.trim();
+  $("form-asesoria").onsubmit = (e) => prepararMensaje(e, ["Hola, necesito orientación.", v("a-nombre") && `Me llamo ${v("a-nombre")}.`, `Tema: ${v("a-tema")}`,
+    v("a-seguro") && `Es seguro responderme: ${v("a-seguro")}`, v("a-mensaje")].filter(Boolean).join("\n"), "Consulta");
+  $("form-contacto").onsubmit = (e) => prepararMensaje(e, [v("c-nombre") && `Hola, soy ${v("c-nombre")}.`, v("c-mensaje")].filter(Boolean).join("\n"), "Contacto desde la web");
+
+  // Contacto
+  function pintarRedes() {
+    document.querySelectorAll("[data-redes]").forEach(caja => caja.replaceChildren(...Object.entries(redes()).filter(([n, u]) => seguro(u) || (n === "TikTok" && A.prueba)).map(([n, u]) => {
+      const dentro = [h("i", {}, icono(n.toLowerCase())), n];
+      return seguro(u) ? h("a", { href: u, target: "_blank", rel: "noopener" }, dentro) : h("span", { className: "hueco" }, h("i", {}, icono("tiktok")), "Falta: perfil");
+    })));
+  }
+  let leaflet, mapa;
+  function cargarLeaflet() {
+    return leaflet ??= new Promise((ok, mal) => {
+      document.head.append(h("link", { rel: "stylesheet", href: "js/vendor/leaflet.css" }));
+      document.head.append(h("script", { src: "js/vendor/leaflet.js", onload: () => ok(window.L), onerror: () => { leaflet = null; mal(new Error("Sin mapa")); } }));
+    });
+  }
+  async function pintarMapa() {
+    const t = textos(), caja = $("mapa"), lat = Number(t.latitud), lng = Number(t.longitud);
+    $("direccion").replaceChildren(t.direccion || hueco("dirección") || "Atención en línea");
+    const hay = Boolean(t.latitud && t.longitud);
+    caja.hidden = !hay && !A.prueba;
+    mapa?.remove(); mapa = null;
+    const rotulo = h("span", { className: "rotulo", textContent: "Mapa" });
+    if (!hay) { caja.replaceChildren(rotulo, hueco("ubicación para el mapa") || ""); return; }
+    try {
+      const L = await cargarLeaflet();
+      if (vista !== "contacto") return;
+      const lienzo = h("div", { className: "lienzo" });
+      const mando = (nombre, etiqueta, onclick) => h("button", { type: "button", "aria-label": etiqueta, onclick }, icono(nombre));
+      caja.replaceChildren(lienzo, rotulo, h("div", { className: "mandos" },
+        mando("mas", "Acercar", () => mapa.zoomIn()), mando("menos", "Alejar", () => mapa.zoomOut()), mando("centrar", "Volver a la ubicación", () => mapa.setView([lat, lng], 16)),
+        mando("ampliar", "Pantalla completa", () => document.fullscreenElement ? document.exitFullscreen() : caja.requestFullscreen?.())));
+      mapa = L.map(lienzo, { zoomControl: false, scrollWheelZoom: false }).setView([lat, lng], 16);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, referrerPolicy: "strict-origin-when-cross-origin", attribution: "© OpenStreetMap" }).addTo(mapa);
+      L.circleMarker([lat, lng], { radius: 11, color: "#fff", weight: 3, fillColor: "#7d5a20", fillOpacity: 1 }).addTo(mapa);
+    } catch { caja.replaceChildren(rotulo, externo(`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`, "Abrir el mapa")); }
+  }
+
+  // Galería
+  function pintarFotos() {
+    const lista = fotos.length ? fotos : A.prueba ? [1, 2, 3].map(n => ({ titulo: `Foto ${n}`, vacia: true })) : [];
+    document.querySelector(".carrusel").hidden = !lista.length;
+    $("fotos").replaceChildren(...lista.map(f => h("article", { className: "lamina" },
+      h("div", { className: "foto" }, imagenSegura(f.imagen) ? h("img", { src: f.imagen, alt: f.titulo, loading: "lazy" }) : h("img", { className: "balanza", src: "img/balanza.svg", alt: "" })),
+      h("div", {}, h("h2", { textContent: f.titulo }), f.vacia ? hueco("foto y descripción") : h("p", { textContent: f.descripcion })))));
+    $("foto-antes").hidden = $("foto-despues").hidden = lista.length < 2;
+  }
+  const moverFoto = (n) => {
+    const c = $("fotos"), total = c.children.length, actual = Math.round(c.scrollLeft / c.clientWidth);
+    c.scrollTo({ left: ((actual + n + total) % total) * c.clientWidth });
+  };
+  $("foto-antes").onclick = () => moverFoto(-1);
+  $("foto-despues").onclick = () => moverFoto(1);
+  $("fotos").onkeydown = (e) => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); moverFoto(n); } };
+
+  function marcoVideo(x) {
+    const yt = idYoutube(x.enlace), play = h("span", { className: "play" });
+    if (yt) {
+      const mini = h("img", { className: "mini", src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: "", loading: "lazy", onerror: (e) => e.target.remove() });
+      const marco = h("button", { type: "button", className: "marco", "aria-label": `Reproducir ${x.titulo}`, onclick: () => marco.replaceWith(h("div", { className: "marco" }, marcoYoutube(yt, x.titulo, true))) }, sello(), mini, play);
+      return marco;
+    }
+    return seguro(x.enlace) ? h("a", { className: "marco", href: x.enlace, target: "_blank", rel: "noopener", "aria-label": `Ver ${x.titulo}` }, sello(), play) : h("div", { className: "marco" }, sello());
+  }
+  let temaVideo = "Todos";
+  function pintarVideos() {
+    const lista = videos.filter(x => temaVideo === "Todos" || x.tema === temaVideo);
+    $("lista-videos").replaceChildren(...(lista.length ? lista.map(x => h("article", {}, marcoVideo(x), h("h3", { textContent: x.titulo }),
+      h("p", { textContent: [x.tema, soloFecha(x.fecha)].filter(Boolean).join(", ") }), ejemplo(x)))
+      : [h("p", { textContent: "Aquí aparecerán los episodios y videos cuando los publiquemos." })]));
+  }
+
+  // Noticias, suscripción, donaciones y canales de ayuda
+  function pintarNoticias() {
+    $("noticias").replaceChildren(...(noticias.length ? noticias.slice(0, 4).map(n => h("article", {}, imagenSegura(n.imagen) && h("img", { src: n.imagen, alt: "", loading: "lazy" }),
+      h("h3", { textContent: n.titulo }), h("p", { textContent: n.texto }), seguro(n.enlace) && externo(n.enlace, "Leer más"), h("time", { dateTime: n.fecha, textContent: soloFecha(n.fecha) })))
+      : [h("p", { className: "dato", textContent: "Todavía no hay noticias." })]));
+  }
+  $("form-suscripcion").onsubmit = async (e) => {
+    e.preventDefault();
+    const form = e.target, aviso = form.querySelector(".aviso"), boton = form.querySelector(".boton"), correo = v("s-correo"), nombre = v("s-nombre");
+    if (A.prueba) {
+      aviso.replaceChildren("Las suscripciones automáticas aún no están activas. ", externo(wa(`Hola, quiero suscribirme.${nombre ? ` Soy ${nombre}.` : ""} Mi correo es ${correo}`), "Suscribirme por WhatsApp"));
+      return;
+    }
+    boton.disabled = true;
+    try { await A.suscribir(correo, nombre); form.reset(); aviso.textContent = "Recibimos tu solicitud. Te escribiremos para completar el pago."; }
+    catch { aviso.textContent = "No se pudo enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo."; }
+    boton.disabled = false;
+  };
+  function pintarSuscripcion() {
+    const d = ajustes.donaciones || [], t = textos();
+    $("precio").textContent = t.precio || C.precio;
+    $("texto-suscripcion").replaceChildren(t.suscripcion || hueco("qué incluye la suscripción") || "");
+    $("donaciones").replaceChildren(...[d.length ? h("dl", {}, d.map(x => [h("dt", { textContent: x.metodo }), h("dd", { textContent: x.datos })])) : A.prueba && h("p", {}, hueco("cuenta de banco")),
+      externo(wa("Hola, quiero hacer una donación a Entre Voces y Soluciones."), d.length ? "Avisar de mi donación" : "Pedir los datos para donar")].filter(Boolean));
+  }
   $("revisado").textContent = D.revisado;
   function pintarAyuda(tipo) {
     $("lista-ayuda").replaceChildren(...D.ayuda.filter(a => tipo === "Todos" || a.tipo === tipo).map(a => h("li", {},
@@ -109,156 +372,39 @@ window.EVS = (() => {
   opciones($("tipos-ayuda"), ["Todos", "Denunciar", "Acompañamiento"], pintarAyuda);
   pintarAyuda("Todos");
 
-  // Asesoría: abre WhatsApp o el correo con el texto listo. No se guarda nada aquí.
-  $("form-asesoria").onsubmit = (e) => {
-    e.preventDefault();
-    const v = (id) => $(id).value.trim();
-    const texto = ["Hola, necesito orientación.", v("a-nombre") && `Me llamo ${v("a-nombre")}.`, `Tema: ${v("a-tema")}`,
-      v("a-lugar") && `Estoy en: ${v("a-lugar")}`, v("a-seguro") && `Es seguro responderme: ${v("a-seguro")}`, v("a-mensaje")].filter(Boolean).join("\n");
-    const correo = e.submitter?.value === "correo";
-    const enlace = h("a", correo ? { href: `mailto:${C.correo}?subject=${encodeURIComponent("Consulta")}&body=${encodeURIComponent(texto)}` }
-      : { href: wa(texto), target: "_blank", rel: "noopener" });
-    enlace.textContent = correo ? "Abrir el correo" : "Abrir WhatsApp";
-    enlace.click();
-    e.target.querySelector(".aviso").replaceChildren("Falta un paso: pulsa enviar en la ventana que se abrió. Si no se abrió, usa este enlace: ", enlace);
-  };
-
-  // Podcast y calendario
-  let transmisiones = [], ajustes = {}, mes = claveDia(Date.now()).slice(0, 7), diaElegido = null;
-  const futuras = () => transmisiones.filter(t => fin(t) > Date.now());
-
-  // Canales donde se ve el directo ahora. YouTube y Twitch tienen reproductor; TikTok y otras redes solo enlace.
-  function canalesEnVivo() {
-    if (!ajustes.en_vivo) return [];
-    const elegidos = ajustes.canales_vivo || ["YouTube", "Twitch", "TikTok"];
-    const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null, video = propio && idYoutube(propio);
-    const tiktok = ajustes.redes?.TikTok || C.tiktok;
-    return [
-      elegidos.includes("YouTube") && { nombre: "YouTube", enlace: video ? propio : `${C.youtube}/live`, marco: () => marcoYoutube(video, "Transmisión en vivo en YouTube") },
-      elegidos.includes("Twitch") && { nombre: "Twitch", enlace: C.twitch, marco: marcoTwitch },
-      elegidos.includes("TikTok") && seguro(tiktok) && { nombre: "TikTok", enlace: `${tiktok.split("?")[0].replace(/\/$/, "")}/live` },
-      propio && !video && { nombre: "otra red", enlace: propio }
-    ].filter(Boolean);
-  }
-
-  let canalElegido = null;
-  function pintarEmision() {
-    const t = futuras()[0], caja = $("reproductor"), canales = canalesEnVivo();
-    const conMarco = canales.filter(c => c.marco), actual = conMarco.find(c => c.nombre === canalElegido) || conMarco[0];
-    // Solo se redibuja si algo cambió, para no cortar el directo a quien lo está viendo.
-    const estado = JSON.stringify([canales, actual?.nombre]);
-    if (caja.dataset.estado !== estado) {
-      caja.dataset.estado = estado;
-      caja.replaceChildren(actual ? actual.marco() : h("div", {}, h("img", { src: "img/sello.webp", alt: "" }),
-        h("p", { textContent: canales.length ? "Estamos en vivo. Elige dónde vernos." : "Aquí verás la transmisión cuando estemos en vivo." })));
-      if (canales.length) $("proxima").replaceChildren(h("span", { className: "envivo", textContent: "En vivo" }),
-        h("p", { className: "cuenta", textContent: "Estamos transmitiendo ahora" }),
-        conMarco.length > 1 && h("div", {}, h("p", { textContent: "Si se corta, prueba con el otro canal:" }),
-          h("div", { className: "opciones", role: "group", "aria-label": "Canal del directo" }, conMarco.map(c => h("button", {
-            type: "button", textContent: `Ver por ${c.nombre}`, "aria-pressed": String(c === actual), onclick: () => { canalElegido = c.nombre; pintarEmision(); }
-          })))) || "",
-        h("p", { className: "abrir" }, canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))));
-    }
-    if (canales.length) return;
-    if (t) {
-      const min = Math.max(0, Math.round((new Date(t.inicio) - Date.now()) / 6e4)), d = Math.floor(min / 1440), hs = Math.floor(min % 1440 / 60);
-      const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-      const falta = min === 0 ? "Empieza en un momento" : "Faltan " + (d ? `${plural(d, "día", "días")} y ${plural(hs, "hora", "horas")}` : hs ? `${plural(hs, "hora", "horas")} y ${min % 60} min` : `${min} min`);
-      $("proxima").replaceChildren(ejemplo(t) || "", h("p", { textContent: "Próxima transmisión" }), h("p", { className: "cuenta", textContent: falta }),
-        h("h3", { textContent: t.titulo }), h("p", { className: "cuando", textContent: `${cuando(t)}, hora de Venezuela` }));
-    } else {
-      $("proxima").replaceChildren(h("p", { className: "cuenta", textContent: "Pronto anunciaremos la próxima transmisión" }),
-        h("a", { className: "boton", href: "#apoyar", textContent: "Suscribirme para saberlo" }));
-    }
-  }
-
-  function enlaceCalendario(t) {
-    const f = (x) => new Date(x).toISOString().replace(/[-:]|\.\d{3}/g, "");
-    return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: t.titulo, dates: `${f(t.inicio)}/${f(fin(t))}` });
-  }
-
-  function pintarCalendario() {
-    const [a, m] = mes.split("-").map(Number), primero = new Date(Date.UTC(a, m - 1, 1));
-    const total = new Date(Date.UTC(a, m, 0)).getUTCDate(), hoy = claveDia(Date.now());
-    $("mes-titulo").textContent = new Intl.DateTimeFormat("es-VE", { month: "long", year: "numeric", timeZone: "UTC" }).format(primero);
-    const celdas = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"].map(x => h("span", { className: "dia-semana", textContent: x }));
-    for (let i = 0; i < (primero.getUTCDay() + 6) % 7; i++) celdas.push(h("span"));
-    for (let d = 1; d <= total; d++) {
-      const clave = `${mes}-${String(d).padStart(2, "0")}`, n = transmisiones.filter(t => claveDia(t.inicio) === clave).length;
-      celdas.push(n ? h("button", {
-        type: "button", textContent: d, "aria-pressed": String(clave === diaElegido), "aria-label": `${d}, ${n === 1 ? "una transmisión" : n + " transmisiones"}`,
-        onclick: () => { diaElegido = diaElegido === clave ? null : clave; pintarCalendario(); }
-      }) : h("span", { className: clave === hoy ? "hoy" : "", textContent: d }));
-    }
-    $("rejilla").replaceChildren(...celdas);
-    const lista = diaElegido ? transmisiones.filter(t => claveDia(t.inicio) === diaElegido) : futuras().slice(0, 4);
-    $("lista-transmisiones").replaceChildren(...(lista.length ? lista.map(t => h("article", {},
-      ejemplo(t), h("h4", { textContent: t.titulo }), h("p", { className: "cuando", textContent: cuando(t) }),
-      t.invitada && h("p", { textContent: `Con ${t.invitada}` }), t.descripcion && h("p", { textContent: t.descripcion }),
-      fin(t) > Date.now() ? externo(enlaceCalendario(t), "Guardar en mi calendario") : seguro(t.enlace) && externo(t.enlace, "Ver la grabación")))
-      : [h("p", { textContent: "Todavía no hay transmisiones programadas. Suscríbete y te avisamos." })]));
-  }
-  const moverMes = (n) => {
-    const [a, m] = mes.split("-").map(Number);
-    mes = new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7); diaElegido = null; pintarCalendario();
-  };
-  $("mes-antes").onclick = () => moverMes(-1);
-  $("mes-despues").onclick = () => moverMes(1);
-
-  // Videos
-  let videos = [];
-  function pintarVideos(tema = "Todos") {
-    const lista = videos.filter(v => tema === "Todos" || v.tema === tema);
-    $("lista-videos").replaceChildren(...(lista.length ? lista.map(v => {
-      const yt = idYoutube(v.enlace);
-      const mini = yt && h("img", { className: "mini", src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: "", loading: "lazy", onerror: (e) => e.target.remove() });
-      const sello = h("img", { className: "sello", src: "img/sello.webp", alt: "", loading: "lazy" });
-      const marco = yt ? h("button", { type: "button", className: "marco", "aria-label": `Reproducir ${v.titulo}`, onclick: () => marco.replaceWith(h("div", { className: "marco" }, marcoYoutube(yt, v.titulo, true))) }, sello, mini, h("span", { className: "play" }))
-        : seguro(v.enlace) ? h("a", { className: "marco", href: v.enlace, target: "_blank", rel: "noopener", "aria-label": `Ver ${v.titulo}` }, sello, h("span", { className: "play" }))
-          : h("div", { className: "marco" }, sello);
-      return h("article", {}, marco, h("h3", { textContent: v.titulo }),
-        h("p", { textContent: [v.tema, fecha(v.fecha + "T12:00:00-04:00", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(", ") }), ejemplo(v));
-    }) : [h("p", { className: "vacio", textContent: "Aquí aparecerán los episodios y videos cuando los publiquemos." })]));
-  }
-
-  // Suscripción, donaciones y redes
-  $("form-suscripcion").onsubmit = async (e) => {
-    e.preventDefault();
-    const form = e.target, aviso = form.querySelector(".aviso"), boton = form.querySelector(".boton");
-    const correo = $("s-correo").value.trim(), nombre = $("s-nombre").value.trim();
-    if (A.prueba) {
-      aviso.replaceChildren("Las suscripciones automáticas aún no están activas. ", externo(wa(`Hola, quiero suscribirme. Mi correo es ${correo}`), "Suscribirme por WhatsApp"));
-      return;
-    }
-    boton.disabled = true;
-    try { await A.suscribir(correo, nombre); form.reset(); aviso.textContent = "Listo, quedaste suscrita."; }
-    catch { aviso.textContent = "No se pudo guardar tu suscripción. Revisa tu conexión e inténtalo de nuevo."; }
-    boton.disabled = false;
-  };
-  function pintarAjustes() {
-    const d = ajustes.donaciones || [];
-    $("donaciones").replaceChildren(...(d.length ? [h("dl", {}, d.map(x => [h("dt", { textContent: x.metodo }), h("dd", { textContent: x.datos })]))] : []),
-      externo(wa("Hola, quiero hacer una donación a Entre Voces y Soluciones."), d.length ? "Avisar de mi donación" : "Pedir los datos para donar"));
-    $("redes").replaceChildren(...Object.entries({ YouTube: C.youtube, Twitch: C.twitch, TikTok: C.tiktok, ...ajustes.redes }).filter(([, u]) => seguro(u)).map(([n, u]) => externo(u, n)));
-  }
-
   async function cargar() {
-    const [t, v, a] = await Promise.allSettled([A.transmisiones(), A.videos(), A.ajustes()]);
-    if (t.status === "fulfilled") transmisiones = t.value;
-    if (v.status === "fulfilled") videos = v.value;
+    const tablas = ["transmisiones", "videos", "noticias", "fotos", "personas", "anuncios"];
+    const [a, ...r] = await Promise.allSettled([A.ajustes(), ...tablas.map(t => A.listar(t))]);
     if (a.status === "fulfilled") ajustes = a.value || {};
-    pintarEmision(); pintarCalendario(); pintarAjustes();
+    [transmisiones, videos, noticias, fotos, personas, anuncios] = r.map((x, i) => x.status === "fulfilled" ? x.value : [transmisiones, videos, noticias, fotos, personas, anuncios][i]);
+    pintarInicio(); pintarProgramacion(); pintarNosotros(); pintarAsesorias(); pintarRedes(); pintarFotos(); pintarNoticias(); pintarSuscripcion();
     const temas = [...new Set(videos.map(x => x.tema).filter(Boolean))];
-    opciones($("temas-video"), temas.length > 1 ? ["Todos", ...temas] : [], pintarVideos);
+    temaVideo = "Todos";
+    opciones($("temas-video"), temas.length > 1 ? ["Todos", ...temas] : [], t => { temaVideo = t; pintarVideos(); });
     pintarVideos();
+    if (vista === "contacto") pintarMapa();
   }
+  addEventListener("hashchange", navegar);
+  navegar();
   cargar();
-  setInterval(pintarEmision, 3e4);
   // Quien tenga la página abierta ve el directo sin recargar.
   if (!A.prueba) setInterval(async () => {
-    if (document.hidden) return;
-    try { ajustes = await A.ajustes() || {}; pintarEmision(); } catch {}
+    if (document.hidden || vista !== "inicio") return;
+    try { ajustes = await A.ajustes() || {}; pintarInicio(); } catch {}
   }, 6e4);
 
-  return { $, h, cargar, seguro, cuando, claveDia, idYoutube };
+  // Instalar como app
+  let instalador;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instalador = e; });
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("instalar").hidden = true;
+  $("instalar").onclick = () => {
+    const iphone = /iPhone|iPad/.test(navigator.userAgent);
+    $("instalar-ya").hidden = !instalador;
+    $("pasos-instalar").textContent = instalador ? "" : iphone ? "En Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio»." : "En Chrome, abre el menú de los tres puntos y elige «Instalar aplicación» o «Añadir a pantalla de inicio».";
+    $("hoja-instalar").showModal();
+  };
+  $("instalar-ya").onclick = async () => { $("hoja-instalar").close(); await instalador?.prompt(); instalador = null; };
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+  return { $, h, cargar, seguro, imagenSegura, cuando, claveDia, soloFecha };
 })();

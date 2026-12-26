@@ -8,6 +8,8 @@ window.EVS_CONFIG = {
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
   tiktok: "", // dirección del perfil, por ejemplo https://www.tiktok.com/@nombre
 
+  precio: "2,99 $",
+
   // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
   // NUNCA pongas aquí la clave "service_role".
   // Mientras estén vacías, la web funciona en modo de prueba con ejemplos.

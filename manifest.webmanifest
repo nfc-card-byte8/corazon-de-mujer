@@ -1,0 +1,15 @@
+{
+  "name": "Entre Voces y Soluciones",
+  "short_name": "Entre Voces",
+  "lang": "es-VE",
+  "start_url": "./#inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "img/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/app-recortable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

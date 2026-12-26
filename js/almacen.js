@@ -1,6 +1,20 @@
-// Guarda y lee calendario, videos, ajustes y suscripciones.
+// Guarda y lee todo lo que el equipo edita: programación, videos, noticias, fotos, personas, publicidad, ajustes y suscripciones.
 // Con Supabase configurado usa la base de datos; sin él, ejemplos y el almacenamiento del navegador.
 window.EVS_ALMACEN = (() => {
+  // Columna por la que se ordena cada tabla y si va de mayor a menor.
+  const ORDEN = { transmisiones: ["inicio", false], videos: ["fecha", true], noticias: ["fecha", true], fotos: ["orden", false], personas: ["orden", false], anuncios: ["orden", false], suscripciones: ["creada", true] };
+
+  // Reduce la foto antes de guardarla para que la web cargue rápido con datos móviles.
+  async function reducir(archivo, lado, calidad) {
+    const foto = await createImageBitmap(archivo).catch(() => { throw new Error("Ese archivo no es una imagen válida. Usa JPG o PNG."); });
+    const e = Math.min(1, lado / Math.max(foto.width, foto.height)), lienzo = document.createElement("canvas");
+    lienzo.width = Math.round(foto.width * e); lienzo.height = Math.round(foto.height * e);
+    const c = lienzo.getContext("2d");
+    c.fillStyle = "#fff"; c.fillRect(0, 0, lienzo.width, lienzo.height);
+    c.drawImage(foto, 0, 0, lienzo.width, lienzo.height);
+    return { lienzo, calidad };
+  }
+
   const { supabaseUrl, supabaseAnonKey } = window.EVS_CONFIG;
   const prueba = !(supabaseUrl && supabaseAnonKey);
   return prueba ? almacenDePrueba() : almacenReal();
@@ -26,8 +40,7 @@ window.EVS_ALMACEN = (() => {
     };
     return {
       prueba,
-      transmisiones: () => pedir(b => b.from("transmisiones").select().order("inicio")),
-      videos: () => pedir(b => b.from("videos").select().order("fecha", { ascending: false })),
+      listar: (tabla) => pedir(b => b.from(tabla).select().order(ORDEN[tabla][0], { ascending: !ORDEN[tabla][1] })),
       ajustes: async () => (await pedir(b => b.from("ajustes").select("datos").eq("id", 1).single())).datos,
       guardar: (tabla, { id, ...datos }) => cambiar(b => id
         ? b.from(tabla).update(datos).eq("id", id).select("id")
@@ -38,7 +51,13 @@ window.EVS_ALMACEN = (() => {
         const { error } = await (await base()).rpc("suscribir", { correo, nombre });
         if (error) throw error;
       },
-      suscripciones: () => pedir(b => b.from("suscripciones").select().order("creada", { ascending: false })),
+      async subirImagen(archivo) {
+        const { lienzo, calidad } = await reducir(archivo, 1600, .82);
+        const blob = await new Promise(ok => lienzo.toBlob(ok, "image/jpeg", calidad)), nombre = `${crypto.randomUUID()}.jpg`;
+        const deposito = (await base()).storage.from("imagenes"), { error } = await deposito.upload(nombre, blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+        if (error) throw error;
+        return deposito.getPublicUrl(nombre).data.publicUrl;
+      },
       async sesion() {
         const b = await base();
         const { data } = await b.auth.getSession();
@@ -54,30 +73,41 @@ window.EVS_ALMACEN = (() => {
   }
 
   function almacenDePrueba() {
-    const CLAVE = "evs-prueba";
+    const CLAVE = "evs-prueba-2";
     const dia = (n, hora) => {
       const f = new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Caracas" });
       return `${f}T${hora}:00-04:00`;
     };
     let datos = {
       transmisiones: [
-        { id: "t1", titulo: "Violencia psicológica: cómo reconocerla", descripcion: "Señales que solemos normalizar y qué dice la ley.", invitada: "", inicio: dia(4, "19:00"), duracion_min: 60, enlace: "", ejemplo: true },
-        { id: "t2", titulo: "Cómo se pide una medida de protección", descripcion: "El paso a paso, desde la denuncia hasta la medida.", invitada: "", inicio: dia(11, "19:00"), duracion_min: 60, enlace: "", ejemplo: true },
-        { id: "t3", titulo: "Embarazo y trabajo: tus derechos", descripcion: "Despido, permisos y descanso pre y postnatal.", invitada: "", inicio: dia(18, "19:00"), duracion_min: 60, enlace: "", ejemplo: true }
-      ],
+        { id: "t1", titulo: "Violencia psicológica: cómo reconocerla", descripcion: "Señales que solemos normalizar y qué dice la ley.", inicio: dia(4, "19:00"), ejemplo: true },
+        { id: "t2", titulo: "Cómo se pide una medida de protección", descripcion: "El paso a paso, desde la denuncia hasta la medida.", inicio: dia(11, "19:00"), ejemplo: true },
+        { id: "t3", titulo: "Embarazo y trabajo: tus derechos", descripcion: "Despido, permisos y descanso pre y postnatal.", inicio: dia(18, "19:00"), ejemplo: true }
+      ].map(t => ({ invitada: "", duracion_min: 60, plataforma: "YouTube, Twitch y TikTok", imagen: "", enlace: "", ...t })),
       videos: [
-        { id: "v1", titulo: "Aquí irá su video más reciente", tema: "Podcast", enlace: "", fecha: dia(-3, "00:00").slice(0, 10), ejemplo: true },
+        { id: "v1", titulo: "Aquí irá el título del video", tema: "Podcast", enlace: "", fecha: dia(-3, "00:00").slice(0, 10), ejemplo: true },
         { id: "v2", titulo: "Un episodio sobre leyes", tema: "Leyes", enlace: "", fecha: dia(-10, "00:00").slice(0, 10), ejemplo: true },
         { id: "v3", titulo: "Una entrevista", tema: "Entrevistas", enlace: "", fecha: dia(-17, "00:00").slice(0, 10), ejemplo: true }
       ],
+      noticias: window.EVS_DATOS.noticias,
+      fotos: [],
+      personas: [{ id: "p1", nombre: "Yasmar Nuñez", cargo: "Asesoría legal", area: "Legal", perfil: "", foto: "", orden: 1 }],
+      anuncios: [],
+      suscripciones: [],
       ajustes: {}
     };
     try { datos = JSON.parse(localStorage.getItem(CLAVE)) || datos; } catch {}
     const fijar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch {} };
     return {
       prueba,
-      transmisiones: async () => [...datos.transmisiones].sort((a, b) => new Date(a.inicio) - new Date(b.inicio)),
-      videos: async () => [...datos.videos].sort((a, b) => b.fecha.localeCompare(a.fecha)),
+      async listar(tabla) {
+        const [col, baja] = ORDEN[tabla], valor = (x) => col === "orden" ? x[col] : new Date(x[col]).getTime();
+        return [...datos[tabla]].sort((a, b) => (valor(a) - valor(b)) * (baja ? -1 : 1));
+      },
+      async subirImagen(archivo) {
+        const { lienzo, calidad } = await reducir(archivo, 1000, .7);
+        return lienzo.toDataURL("image/jpeg", calidad);
+      },
       ajustes: async () => datos.ajustes,
       async guardar(tabla, fila) {
         const { ejemplo, ...limpia } = fila;
@@ -88,7 +118,6 @@ window.EVS_ALMACEN = (() => {
       },
       async borrar(tabla, id) { datos[tabla] = datos[tabla].filter(x => x.id !== id); fijar(); },
       async guardarAjustes(a) { datos.ajustes = a; fijar(); },
-      suscripciones: async () => [],
       sesion: async () => "equipo",
       salir: async () => {}
     };

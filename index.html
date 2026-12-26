@@ -46,11 +46,12 @@
 <header class="cabecera">
   <a class="marca" href="#inicio"><img src="img/logo.webp" alt="" width="60" height="60"> <span>Entre Voces &amp; Soluciones</span></a>
   <div class="accesos">
-    <a data-soporte><svg aria-hidden="true"><use href="#i-soporte"/></svg>Soporte técnico</a>
+    <a href="#soporte"><svg aria-hidden="true"><use href="#i-soporte"/></svg>Soporte técnico</a>
     <a href="#cuenta"><svg aria-hidden="true"><use href="#i-persona"/></svg>Iniciar sesión</a>
     <a href="#panel"><svg aria-hidden="true"><use href="#i-equipo"/></svg>Administrador</a>
   </div>
 </header>
+<p id="aviso-web" role="status" hidden></p>
 
 <div class="ancho estructura">
   <nav id="menu" aria-label="Principal">
@@ -230,7 +231,7 @@
         <button class="boton">Entrar</button>
         <p class="aviso" role="status"></p>
         <p>¿No tienes cuenta? <a href="#suscripcion">Suscríbete</a></p>
-        <p>¿Olvidaste tu contraseña? <a data-soporte>Escribe a soporte técnico</a></p>
+        <p>¿Olvidaste tu contraseña? <a data-ayuda-web>Escribe a soporte técnico</a></p>
       </form>
       <div id="cuenta-abierta" hidden>
         <p>Tu sesión está abierta en este dispositivo. Ciérrala si lo usa alguien más.</p>
@@ -239,6 +240,7 @@
     </section>
 
     <section id="v-panel" hidden></section>
+    <section id="v-soporte" hidden></section>
   </main>
 
   <aside id="lateral">
@@ -276,7 +278,7 @@
   <a href="#suscripcion">Suscripción y donaciones</a>
   <a href="#contacto">Contacto</a>
   <a href="#ayuda">Canales de ayuda</a>
-  <a data-soporte>Soporte técnico</a>
+  <a href="#soporte">Soporte técnico</a>
   <a href="#panel">Administrador</a>
   <button type="button" class="boton linea" data-cerrar>Cerrar</button>
 </dialog>
@@ -293,5 +295,6 @@
 <script src="js/almacen.js"></script>
 <script src="js/app.js"></script>
 <script src="js/panel.js"></script>
+<script src="js/soporte.js"></script>
 </body>
 </html>

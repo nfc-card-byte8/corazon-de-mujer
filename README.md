@@ -12,12 +12,13 @@ No necesita compilación. Para verla en local: `npx serve .` y abrir la direcci�
 | `js/datos.js` | Leyes, formas de violencia y directorio de ayuda, con su fuente |
 | `index.html`, `css/estilos.css`, `js/app.js` | La web pública |
 | `js/panel.js` | El panel del equipo (`#panel`): directo, programación, videos, noticias, fotos, personas, publicidad, textos, donaciones y suscripciones |
+| `js/soporte.js` | Soporte técnico (`#soporte`): estado de la web, datos de contacto, aviso general, copias y arreglos |
 | `manifest.webmanifest`, `sw.js` | Instalación en el móvil y uso sin conexión. Si añades archivos a la web, ponlos en la lista de `sw.js` |
 | `supabase/esquema.sql` | La base de datos y sus permisos |
 
 ## Modo de prueba
 
-Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo", avisos "Falta: …" en lo que aún no se ha entregado, y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo. El panel pide la clave provisional `clavePrueba` de `js/config.js`, que cualquiera puede leer ahí: no protege datos reales. Al conectar Supabase deja de usarse.
+Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo", avisos "Falta: …" en lo que aún no se ha entregado, y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo. Administrador y Soporte técnico piden las claves provisionales `clavesPrueba` de `js/config.js`, que cualquiera puede leer ahí: no protegen datos reales. Al conectar Supabase dejan de usarse.
 
 ## Conectar la base de datos
 

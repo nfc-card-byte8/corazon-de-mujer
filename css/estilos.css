@@ -256,10 +256,14 @@ dialog h2{margin-bottom:12px}
 #hoja-mas .boton{margin-top:18px;width:100%}
 .nota{border:1px solid var(--oro);border-radius:10px;background:var(--velo);padding:12px 16px;max-width:none}
 
-#v-panel .hoja{border:1px solid var(--linea);border-radius:14px;padding:clamp(18px,3vw,36px);margin-top:18px}
-#v-panel .hoja h2:first-child,#v-panel .hoja h3{margin:0 0 14px}
-#v-panel .hoja h3.separado{margin-top:44px}
-#v-panel .nota{margin:16px 0}
+:is(#v-panel,#v-soporte) .hoja{border:1px solid var(--linea);border-radius:14px;padding:clamp(18px,3vw,36px);margin-top:18px}
+:is(#v-panel,#v-soporte) .hoja h2:first-child,:is(#v-panel,#v-soporte) .hoja h3{margin:0 0 14px}
+:is(#v-panel,#v-soporte) .hoja h3.separado{margin-top:44px}
+:is(#v-panel,#v-soporte) .nota{margin:16px 0}
+#aviso-web{margin:0;max-width:none;padding:12px 24px;text-align:center;font-weight:600;background:#fff;border-bottom:1px solid var(--oro)}
+.estado{margin:0;max-width:640px}
+.estado div{display:flex;justify-content:space-between;gap:20px;padding:10px 0;border-top:1px solid var(--linea)}
+.estado dd{margin:0;text-align:right;font-weight:600}
 .fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--linea)}
 .fila p{margin:0}
 .fila>img{width:72px;height:48px;object-fit:cover;border-radius:6px}
@@ -268,7 +272,7 @@ dialog h2{margin-bottom:12px}
 .menor{min-height:42px;padding:5px 16px;border:1px solid var(--linea);border-radius:999px;background:#fff;color:var(--bronce)}
 .menor:hover{border-color:var(--bronce)}
 .menor.peligro{color:var(--rojo)}
-#v-panel form{max-width:640px}
+:is(#v-panel,#v-soporte) form{max-width:640px}
 .previa{max-width:220px;border-radius:8px;margin-top:6px}
 
 @media(max-width:1080px){

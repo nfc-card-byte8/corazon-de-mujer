@@ -74,7 +74,7 @@ window.EVS_ALMACEN = (() => {
 
   function almacenDePrueba() {
     const CLAVE = "evs-prueba-2", PASE = "evs-panel-abierto";
-    let abierta = false; // dura hasta cerrar la pestaña
+    let abierto = ""; // "administrador" o "soporte"; dura hasta cerrar la pestaña. Soporte abre los dos paneles.
     const dia = (n, hora) => {
       const f = new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Caracas" });
       return `${f}T${hora}:00-04:00`;
@@ -119,13 +119,19 @@ window.EVS_ALMACEN = (() => {
       },
       async borrar(tabla, id) { datos[tabla] = datos[tabla].filter(x => x.id !== id); fijar(); },
       async guardarAjustes(a) { datos.ajustes = a; fijar(); },
-      async sesion() { try { abierta = sessionStorage.getItem(PASE) === "1"; } catch {} return abierta ? "equipo" : "fuera"; },
-      async entrar(_, clave) {
-        if (clave !== window.EVS_CONFIG.clavePrueba) throw Object.assign(new Error("Clave incorrecta"), { code: "invalid_credentials" });
-        abierta = true;
-        try { sessionStorage.setItem(PASE, "1"); } catch {}
+      async sesion(zona = "administrador") {
+        try { abierto = sessionStorage.getItem(PASE) || ""; } catch {}
+        return abierto === "soporte" || abierto === zona ? "equipo" : "fuera";
       },
-      async salir() { abierta = false; try { sessionStorage.removeItem(PASE); } catch {} }
+      async entrar(_, clave, zona = "administrador") {
+        const claves = window.EVS_CONFIG.clavesPrueba, vale = [zona, "soporte"].find(z => claves[z] === clave);
+        if (!vale) throw Object.assign(new Error("Clave incorrecta"), { code: "invalid_credentials" });
+        abierto = vale;
+        try { sessionStorage.setItem(PASE, vale); } catch {}
+      },
+      async restaurar(copia) { datos = { ...datos, ...copia }; fijar(); },
+      async reiniciar() { try { localStorage.removeItem(CLAVE); } catch {} },
+      async salir() { abierto = ""; try { sessionStorage.removeItem(PASE); } catch {} }
     };
   }
 })();

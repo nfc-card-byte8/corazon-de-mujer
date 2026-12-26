@@ -175,6 +175,22 @@
       ...s.map(x => h("div", { className: "fila" }, h("div", {}, h("strong", { textContent: x.correo }), h("p", { className: "dato", textContent: x.nombre })), botonBorrar("suscripciones", x.id, "Dar de baja", "Sí, dar de baja")))];
   }
 
+  // Entrada común de Administrador y Soporte técnico. En modo de prueba basta la clave provisional.
+  function acceso(zona, alEntrar) {
+    const aviso = h("p", { className: "aviso", role: "status" });
+    return h("form", { onsubmit: async (e) => {
+      e.preventDefault();
+      try { await A.entrar(A.prueba ? "" : valor(`${zona}-correo`), $(`${zona}-clave`).value, zona); alEntrar(); }
+      catch { aviso.textContent = A.prueba ? "La clave no es correcta." : "El correo o la contraseña no son correctos."; }
+    } }, !A.prueba && campo(`${zona}-correo`, "Correo", { type: "email", required: true, autocomplete: "username" }),
+      campo(`${zona}-clave`, A.prueba ? "Clave" : "Contraseña", { type: "password", required: true, autocomplete: "current-password" }),
+      h("div", { className: "botones" }, h("button", { className: "boton", textContent: "Entrar" })), aviso);
+  }
+  const SIN_ACCESO = {
+    error: "No hay conexión con la base de datos. Inténtalo en unos minutos.",
+    "sin-permiso": "Tu cuenta existe, pero todavía no forma parte del equipo. Pide a quien administra la web que la añada."
+  };
+
   async function pintar() {
     let estado;
     try { estado = await A.sesion(); }
@@ -188,17 +204,9 @@
       try { hoja.append(...[await vistas[pestana]()].flat().filter(Boolean)); }
       catch { hoja.append(h("p", { textContent: "No se pudo cargar. Revisa la conexión y vuelve a entrar." })); }
     } else if (estado === "fuera") {
-      const aviso = h("p", { className: "aviso", role: "status" });
-      hoja.append(h("form", { onsubmit: async (e) => {
-        e.preventDefault();
-        try { await A.entrar(A.prueba ? "" : valor("p-correo"), $("p-clave").value); pintar(); }
-        catch { aviso.textContent = A.prueba ? "La clave no es correcta." : "El correo o la contraseña no son correctos."; }
-      } }, !A.prueba && campo("p-correo", "Correo", { type: "email", required: true, autocomplete: "username" }),
-        campo("p-clave", A.prueba ? "Clave" : "Contraseña", { type: "password", required: true, autocomplete: "current-password" }),
-        h("div", { className: "botones" }, h("button", { className: "boton", textContent: "Entrar" })), aviso));
+      hoja.append(acceso("administrador", pintar));
     } else {
-      hoja.append(h("p", { textContent: estado === "error" ? "No hay conexión con la base de datos. Inténtalo en unos minutos."
-        : "Tu cuenta existe, pero todavía no forma parte del equipo. Pide a quien administra la web que la añada." }));
+      hoja.append(h("p", { textContent: SIN_ACCESO[estado] }));
     }
     panel.replaceChildren(...partes, hoja);
   }
@@ -206,4 +214,5 @@
   const abrir = () => { if (location.hash === "#panel") pintar(); };
   addEventListener("hashchange", abrir);
   abrir();
+  window.EVS_PANEL = { campo, valor, formulario, acceso, SIN_ACCESO };
 })();

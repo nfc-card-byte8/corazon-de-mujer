@@ -1,7 +1,7 @@
 // Guarda la web en el teléfono para que las leyes y los canales de ayuda se abran sin conexión.
 // Siempre intenta primero la versión de internet, así los cambios se ven al momento.
 const CACHE = "evs-1";
-const BASE = ["./", "css/estilos.css", "js/config.js", "js/datos.js", "js/almacen.js", "js/app.js", "js/panel.js", "manifest.webmanifest",
+const BASE = ["./", "css/estilos.css", "js/config.js", "js/datos.js", "js/almacen.js", "js/app.js", "js/panel.js", "js/soporte.js", "manifest.webmanifest",
   "fuentes/josefin-sans.woff2", "fuentes/hanken-grotesk.woff2", "img/logo.webp", "img/marmol.webp", "img/balanza.svg", "img/cabecera.svg", "img/cenefa.svg", "img/icono.png", "img/app-192.png"];
 
 self.addEventListener("install", (e) => {

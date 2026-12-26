@@ -2,7 +2,7 @@ window.EVS = (() => {
   const C = window.EVS_CONFIG, D = window.EVS_DATOS, A = window.EVS_ALMACEN;
   const $ = (id) => document.getElementById(id);
   const ZONA = "America/Caracas";
-  const VISTAS = ["inicio", "programacion", "leyes", "nosotros", "asesorias", "contacto", "galeria", "suscripcion", "ayuda", "cuenta", "panel"];
+  const VISTAS = ["inicio", "programacion", "leyes", "nosotros", "asesorias", "contacto", "galeria", "suscripcion", "ayuda", "cuenta", "panel", "soporte"];
 
   // Crea un elemento. Todo texto entra como texto, nunca como HTML.
   function h(etiqueta, props = {}, ...hijos) {
@@ -98,12 +98,22 @@ window.EVS = (() => {
     if (texto) a.textContent = texto;
     if (a.href.startsWith("https:")) { a.target = "_blank"; a.rel = "noopener"; }
   });
-  enlazar("[data-tel]", wa(), C.telefono);
-  enlazar("[data-tel-icono]", wa());
-  enlazar("[data-soporte]", wa("Hola, necesito soporte técnico con la web de Entre Voces y Soluciones."));
-  enlazar("[data-correo]", `mailto:${C.correo}`, C.correo);
-  enlazar("[data-youtube]", C.youtube);
-  enlazar("[data-wa]", a => wa(a.dataset.wa));
+  // Lo que se cambia en Soporte técnico tiene prioridad sobre js/config.js.
+  const DE_FABRICA = { ...C };
+  function pintarContactos() {
+    const c = Object.fromEntries(Object.entries(ajustes.contacto || {}).filter(([, x]) => x));
+    Object.assign(C, DE_FABRICA, c, c.youtubeCanalId && { youtube: `https://www.youtube.com/channel/${c.youtubeCanalId}` });
+    const { activo, texto } = ajustes.aviso || {};
+    $("aviso-web").hidden = !(activo && texto);
+    $("aviso-web").textContent = texto || "";
+    enlazar("[data-tel]", wa(), C.telefono);
+    enlazar("[data-tel-icono]", wa());
+    enlazar("[data-ayuda-web]", wa("Hola, necesito soporte técnico con la web de Entre Voces y Soluciones."));
+    enlazar("[data-correo]", `mailto:${C.correo}`, C.correo);
+    enlazar("[data-youtube]", C.youtube);
+    enlazar("[data-wa]", a => wa(a.dataset.wa));
+  }
+  pintarContactos();
 
   // Inicio: directo, último video o portada
   // YouTube y Twitch tienen reproductor; TikTok y otras redes solo enlace.
@@ -430,7 +440,7 @@ window.EVS = (() => {
     const [a, ...r] = await Promise.allSettled([A.ajustes(), ...tablas.map(t => A.listar(t))]);
     if (a.status === "fulfilled") ajustes = a.value || {};
     [transmisiones, videos, noticias, fotos, personas, anuncios] = r.map((x, i) => x.status === "fulfilled" ? x.value : [transmisiones, videos, noticias, fotos, personas, anuncios][i]);
-    pintarInicio(); pintarProgramacion(); pintarNosotros(); pintarAsesorias(); pintarRedes(); pintarFotos(); pintarNoticias(); pintarSuscripcion();
+    pintarContactos(); pintarInicio(); pintarProgramacion(); pintarNosotros(); pintarAsesorias(); pintarRedes(); pintarFotos(); pintarNoticias(); pintarSuscripcion();
     const temas = [...new Set(videos.map(x => x.tema).filter(Boolean))];
     temaVideo = "Todos";
     opciones($("temas-video"), temas.length > 1 ? ["Todos", ...temas] : [], t => { temaVideo = t; pintarVideos(); });
@@ -459,5 +469,5 @@ window.EVS = (() => {
   $("instalar-ya").onclick = async () => { $("hoja-instalar").close(); await instalador?.prompt(); instalador = null; };
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  return { $, h, cargar, seguro, imagenSegura, idYoutube, cuando, claveDia, soloFecha };
+  return { $, h, wa, externo, cargar, seguro, imagenSegura, idYoutube, cuando, claveDia, soloFecha };
 })();

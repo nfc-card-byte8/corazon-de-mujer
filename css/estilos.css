@@ -240,6 +240,7 @@ main .titular:not(:first-child){margin:44px 0 14px}
 footer{border-top:1px solid var(--linea);padding:28px 0;font-size:.95rem;color:var(--suave)}
 footer .ancho{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 30px}
 footer p{margin:0}
+.credito{font-size:6pt}
 footer p a{margin-right:10px}
 @media(min-width:901px){footer .ancho{padding-right:104px}:is([data-vista=leyes],[data-vista=asesorias],[data-vista=ayuda]) footer .ancho{padding-right:236px}}
 footer button{border:0;background:none;padding:6px 0;color:var(--bronce);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}

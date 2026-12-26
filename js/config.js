@@ -3,8 +3,8 @@ window.EVS_CONFIG = {
   correo: "entrevocesysoluciones.tv@gmail.com",
   telefono: "0412-9163080",
   whatsapp: "584129163080", // formato internacional, sin + ni guiones
-  youtube: "https://www.youtube.com/@EntreVocesSoluciones",
-  youtubeCanalId: "UCW42l-RURFzTrYEIhkMQAvA", // permite mostrar el directo del canal sin pegar enlace
+  youtube: "https://www.youtube.com/channel/UCIV1sDaE-mt_y2GTwgrqyBQ",
+  youtubeCanalId: "UCIV1sDaE-mt_y2GTwgrqyBQ", // permite mostrar el directo del canal sin pegar enlace
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
   tiktok: "", // dirección del perfil, por ejemplo https://www.tiktok.com/@nombre
 

@@ -2,6 +2,8 @@
 
 App web de orientación para mujeres en Venezuela. Apartados: inicio con el directo o el último video, programación, leyes, quiénes somos, asesorías, contacto, galería, suscripción y donaciones, y canales de ayuda. Se puede instalar en el móvil desde el navegador.
 
+La web pública usa el proyecto `entre-voces-y-soluciones` de Supabase.
+
 No necesita compilación. Para verla en local: `npx serve .` y abrir la dirección que indique.
 
 ## Qué hay en cada sitio
@@ -18,7 +20,7 @@ No necesita compilación. Para verla en local: `npx serve .` y abrir la direcci�
 
 ## Modo de prueba
 
-Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo", avisos "Falta: …" en lo que aún no se ha entregado, y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo. Administrador y Soporte técnico piden las claves provisionales `clavesPrueba` de `js/config.js`, que cualquiera puede leer ahí: no protegen datos reales. Al conectar Supabase dejan de usarse.
+Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo", avisos "Falta: …" en lo que aún no se ha entregado, y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo. Los paneles se abren sin cuenta, porque no hay datos reales que proteger. Si añades `clavesPrueba: { administrador: "…", soporte: "…" }` a `js/config.js`, pedirán esas claves.
 
 ## Conectar la base de datos
 

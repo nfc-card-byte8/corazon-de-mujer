@@ -100,6 +100,10 @@ as $$ begin
 end $$;
 create trigger cuidar_ajustes before update on public.ajustes for each row execute function public.cuidar_ajustes();
 
+revoke execute on function public.cuidar_ajustes() from public, anon, authenticated;
+revoke execute on function public.es_equipo() from public, anon;
+grant execute on function public.es_equipo() to authenticated;
+
 -- Suscribe sin revelar si un correo ya estaba en la lista.
 create function public.suscribir(correo text, nombre text default '') returns void
 language sql security definer set search_path = ''

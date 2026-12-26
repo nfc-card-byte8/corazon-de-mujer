@@ -121,6 +121,7 @@ window.EVS_ALMACEN = (() => {
       async borrar(tabla, id) { datos[tabla] = datos[tabla].filter(x => x.id !== id); fijar(); },
       async guardarAjustes(a) { datos.ajustes = a; fijar(); },
       async sesion(zona = "administrador") {
+        if (!window.EVS_CONFIG.clavesPrueba) return "equipo";
         try { abierto = sessionStorage.getItem(PASE) || ""; } catch {}
         return abierto === "soporte" || abierto === zona ? "equipo" : "fuera";
       },

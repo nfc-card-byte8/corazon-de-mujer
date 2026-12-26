@@ -9,6 +9,7 @@ window.EVS_CONFIG = {
   tiktok: "", // dirección del perfil, por ejemplo https://www.tiktok.com/@nombre
 
   precio: "2,99 $",
+  videoPortada: "https://www.youtube.com/shorts/rEWa6P7uDV0", // se ve dentro del círculo del inicio; el equipo puede cambiarlo en el panel
 
   // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
   // NUNCA pongas aquí la clave "service_role".

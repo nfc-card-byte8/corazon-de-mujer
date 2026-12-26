@@ -118,25 +118,59 @@ window.EVS = (() => {
       propio && !video && { nombre: "otra red", enlace: propio }
     ].filter(Boolean);
   }
-  const portada = () => h("div", { className: "escudo" }, h("img", { className: "balanza", src: "img/balanza.svg", alt: "" }), h("img", { className: "logo", src: "img/logo.webp", alt: "Con corazón de mujer y fuerza de ley" }));
+  // Portada: el video se reproduce sin sonido dentro del círculo. El logo queda debajo y se ve si YouTube no carga.
+  const YT = "https://www.youtube-nocookie.com";
+  function portada(id) {
+    const logo = h("img", { className: "logo", src: "img/logo.webp", alt: "Con corazón de mujer y fuerza de ley" });
+    const caja = h("div", { className: "escudo" }, h("img", { className: "balanza", src: "img/balanza.svg", alt: "" }), logo);
+    if (!id) return caja;
+    const circulo = h("a", { className: "logo circulo", href: `https://www.youtube.com/shorts/${id}`, target: "_blank", rel: "noopener", "aria-label": "Ver el video con sonido" }, h("span", { className: "play" }));
+    caja.append(circulo);
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData;
+    let disponible = quieto;
+    if (!quieto) {
+      const marco = h("iframe", { title: "Video de portada, sin sonido", tabIndex: -1, allow: "autoplay; encrypted-media", referrerPolicy: "strict-origin-when-cross-origin",
+        src: `${YT}/embed/${id}?${new URLSearchParams({ autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: id, playsinline: 1, rel: 0, enablejsapi: 1, origin: location.origin })}` });
+      const pedir = (m) => marco.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: "widget", ...m }), YT);
+      const oir = (e) => {
+        if (!marco.isConnected) return removeEventListener("message", oir);
+        if (e.origin !== YT || e.source !== marco.contentWindow) return;
+        let m; try { m = JSON.parse(e.data); } catch { return; }
+        if (m.event === "onReady") { disponible = true; pedir({ event: "command", func: "addEventListener", args: ["onStateChange"] }); }
+        if (m.event === "onError") { disponible = false; circulo.classList.remove("viendo"); }
+        if ((m.event === "onStateChange" && m.info === 1) || m.info?.playerState === 1) circulo.classList.add("viendo");
+      };
+      addEventListener("message", oir);
+      marco.onload = () => pedir({ event: "listening" });
+      circulo.prepend(marco);
+    }
+    // Al tocarlo se abre grande y con sonido. Si el reproductor no está disponible, sigue el enlace a YouTube.
+    circulo.onclick = (e) => {
+      if (!disponible) return;
+      e.preventDefault();
+      $("reproductor").replaceChildren(marcoYoutube(id, "Video de portada", true));
+      $("bajo-video").replaceChildren(h("button", { type: "button", className: "menor", textContent: "Volver a la portada", onclick: () => { vaciarReproductor(); pintarInicio(); } }));
+    };
+    return caja;
+  }
   function vaciarReproductor() { $("reproductor").replaceChildren(); delete $("reproductor").dataset.estado; }
 
   let canalElegido = null;
   function pintarInicio() {
     if (vista !== "inicio") return;
-    const caja = $("reproductor"), canales = canalesEnVivo(), video = videos.find(x => !x.ejemplo);
+    const caja = $("reproductor"), canales = canalesEnVivo(), idPortada = idYoutube(textos().portada ?? C.videoPortada), video = !idPortada && videos.find(x => !x.ejemplo);
     const conMarco = canales.filter(c => c.marco), actual = conMarco.find(c => c.nombre === canalElegido) || conMarco[0];
     const ahora = transmisiones.find(t => new Date(t.inicio) - 36e5 < Date.now() && fin(t) > Date.now());
     $("titulo-video").textContent = canales.length ? ahora?.titulo || "Estamos en vivo" : video?.titulo || "Entre Voces & Soluciones";
     // Solo se redibuja si algo cambió, para no cortar lo que alguien está viendo.
-    const estado = JSON.stringify([canales, actual?.nombre, video]);
+    const estado = JSON.stringify([canales, actual?.nombre, video, idPortada]);
     if (caja.dataset.estado !== estado) {
       caja.dataset.estado = estado;
-      caja.replaceChildren(actual ? actual.marco() : !canales.length && video ? marcoVideo(video) : portada());
+      caja.replaceChildren(actual ? actual.marco() : !canales.length && video ? marcoVideo(video) : portada(idPortada));
       $("bajo-video").replaceChildren(...(canales.length ? [h("span", { className: "envivo", textContent: "En vivo" }),
         conMarco.length > 1 && h("div", { className: "opciones", role: "group", "aria-label": "Canal del directo" }, conMarco.map(c => h("button", {
           type: "button", textContent: `Ver por ${c.nombre}`, "aria-pressed": String(c === actual), onclick: () => { canalElegido = c.nombre; pintarInicio(); }
-        }))), ...canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))] : []).filter(Boolean));
+        }))), ...canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))] : [idPortada && h("p", { className: "dato", textContent: "Toca el círculo para ver el video con sonido." })]).filter(Boolean));
     }
     const lista = futuras().slice(0, 3);
     $("proximas").replaceChildren(...(lista.length ? lista.map(t => filaEmision(t, true)) : [h("p", { textContent: "Todavía no hay transmisiones programadas." })]));
@@ -425,5 +459,5 @@ window.EVS = (() => {
   $("instalar-ya").onclick = async () => { $("hoja-instalar").close(); await instalador?.prompt(); instalador = null; };
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-  return { $, h, cargar, seguro, imagenSegura, cuando, claveDia, soloFecha };
+  return { $, h, cargar, seguro, imagenSegura, idYoutube, cuando, claveDia, soloFecha };
 })();

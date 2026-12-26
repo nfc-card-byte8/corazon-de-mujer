@@ -1,6 +1,6 @@
 // Panel de administración. Se abre en #panel. Los permisos los aplica la base de datos, no esta página.
 (() => {
-  const { $, h, cargar, seguro, imagenSegura, cuando, claveDia, soloFecha } = window.EVS, A = window.EVS_ALMACEN, C = window.EVS_CONFIG;
+  const { $, h, cargar, seguro, imagenSegura, idYoutube, cuando, claveDia, soloFecha } = window.EVS, A = window.EVS_ALMACEN, C = window.EVS_CONFIG;
   const panel = $("v-panel");
   const REDES = ["Instagram", "YouTube", "Twitch", "TikTok", "Facebook", "Spotify"], CANALES = ["YouTube", "Twitch", "TikTok"];
   let pestana = "En vivo";
@@ -25,7 +25,7 @@
       cerrar: ({ dia, hora, ...t }) => ({ ...t, inicio: `${dia}T${hora}:00-04:00` })
     },
     "Videos": {
-      tabla: "videos", uno: "video", linea: (x) => [x.tema, soloFecha(x.fecha)].filter(Boolean).join(", "), nota: "El video con la fecha más reciente es el que se ve en el inicio.",
+      tabla: "videos", uno: "video", linea: (x) => [x.tema, soloFecha(x.fecha)].filter(Boolean).join(", "), nota: "Se ven en la Galería. El del círculo del inicio se cambia en «Textos y contacto».",
       campos: [["titulo", "Título", { required: true, maxLength: 140 }], ["enlace", "Enlace (YouTube, Instagram, TikTok…)", { type: "url", required: true }], ["tema", "Tema (sirve para filtrar)", { maxLength: 40 }], ["fecha", "Fecha", { type: "date", required: true, inicial: hoy }]]
     },
     "Noticias": {
@@ -135,6 +135,7 @@
     const t = (await A.ajustes()).textos || {};
     const largos = [["quienes", "¿Quiénes somos?"], ["mision", "Misión"], ["vision", "Visión"], ["objetivos", "Objetivos"], ["suscripcion", "Qué incluye la suscripción"]];
     return formulario([
+      campo("p-portada", "Video de YouTube del círculo del inicio (vacío: se muestra el último de la galería)", { type: "url", value: t.portada ?? C.videoPortada }),
       largos.map(([k, e]) => campo(`p-${k}`, e, { rows: 4, maxLength: 3000, value: t[k] || "" }, "textarea")),
       campo("p-precio", "Precio de la suscripción", { maxLength: 40, value: t.precio || C.precio }),
       h("h3", { className: "separado", textContent: "Dirección y mapa" }),
@@ -144,7 +145,8 @@
     ], "Guardar", async () => {
       const c = valor("p-coordenadas"), m = c.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
       if (c && (!m || Math.abs(m[1]) > 90 || Math.abs(m[2]) > 180)) throw new Error("Escribe las coordenadas como 10.5061, -66.9146");
-      await A.guardarAjustes({ ...await A.ajustes(), textos: { ...Object.fromEntries([...largos.map(([k]) => k), "precio", "direccion"].map(k => [k, valor(`p-${k}`)])), latitud: m?.[1] || "", longitud: m?.[2] || "" } });
+      if (valor("p-portada") && !idYoutube(valor("p-portada"))) throw new Error("El video de portada debe ser un enlace de YouTube.");
+      await A.guardarAjustes({ ...await A.ajustes(), textos: { portada: valor("p-portada"), ...Object.fromEntries([...largos.map(([k]) => k), "precio", "direccion"].map(k => [k, valor(`p-${k}`)])), latitud: m?.[1] || "", longitud: m?.[2] || "" } });
     });
   }
 

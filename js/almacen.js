@@ -73,7 +73,8 @@ window.EVS_ALMACEN = (() => {
   }
 
   function almacenDePrueba() {
-    const CLAVE = "evs-prueba-2";
+    const CLAVE = "evs-prueba-2", PASE = "evs-panel-abierto";
+    let abierta = false; // dura hasta cerrar la pestaña
     const dia = (n, hora) => {
       const f = new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Caracas" });
       return `${f}T${hora}:00-04:00`;
@@ -118,8 +119,13 @@ window.EVS_ALMACEN = (() => {
       },
       async borrar(tabla, id) { datos[tabla] = datos[tabla].filter(x => x.id !== id); fijar(); },
       async guardarAjustes(a) { datos.ajustes = a; fijar(); },
-      sesion: async () => "equipo",
-      salir: async () => {}
+      async sesion() { try { abierta = sessionStorage.getItem(PASE) === "1"; } catch {} return abierta ? "equipo" : "fuera"; },
+      async entrar(_, clave) {
+        if (clave !== window.EVS_CONFIG.clavePrueba) throw Object.assign(new Error("Clave incorrecta"), { code: "invalid_credentials" });
+        abierta = true;
+        try { sessionStorage.setItem(PASE, "1"); } catch {}
+      },
+      async salir() { abierta = false; try { sessionStorage.removeItem(PASE); } catch {} }
     };
   }
 })();

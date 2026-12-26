@@ -11,6 +11,10 @@ window.EVS_CONFIG = {
   precio: "2,99 $",
   videoPortada: "https://www.youtube.com/shorts/rEWa6P7uDV0", // se ve dentro del círculo del inicio; el equipo puede cambiarlo en el panel
 
+  // Clave provisional del panel, solo para el modo de prueba. Este archivo es público: no protege datos reales.
+  // Al conectar Supabase deja de usarse y cada persona del equipo entra con su correo y contraseña.
+  clavePrueba: "1111",
+
   // Se copian de Supabase (Project Settings, API). La clave "anon" es pública por diseño.
   // NUNCA pongas aquí la clave "service_role".
   // Mientras estén vacías, la web funciona en modo de prueba con ejemplos.

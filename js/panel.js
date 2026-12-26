@@ -180,8 +180,8 @@
     try { estado = await A.sesion(); }
     catch { estado = "error"; }
     const hoja = h("div", { className: "hoja" }), partes = [h("div", { className: "titular" }, h("h1", { textContent: "Administrador" }),
-      !A.prueba && estado !== "fuera" && h("button", { type: "button", className: "menor", textContent: "Cerrar sesión", onclick: async () => { await A.salir(); pintar(); } }))];
-    if (A.prueba) partes.push(h("p", { className: "nota", textContent: "Modo de prueba: puedes probar todo, pero los cambios solo se ven en este navegador hasta que se conecte la base de datos." }));
+      estado !== "fuera" && h("button", { type: "button", className: "menor", textContent: "Cerrar sesión", onclick: async () => { await A.salir(); pintar(); } }))];
+    if (A.prueba && estado === "equipo") partes.push(h("p", { className: "nota", textContent: "Modo de prueba: puedes probar todo, pero los cambios solo se ven en este navegador hasta que se conecte la base de datos." }));
     if (estado === "equipo") {
       const vistas = { "En vivo": vistaVivo, ...Object.fromEntries(Object.entries(APARTADOS).map(([n, a]) => [n, () => vistaApartado(a)])), "Textos y contacto": vistaTextos, "Donaciones y redes": vistaAjustes, "Suscripciones": vistaSuscripciones };
       partes.push(h("div", { className: "opciones", role: "group", "aria-label": "Secciones del panel" }, Object.keys(vistas).map(n => h("button", { type: "button", textContent: n, "aria-pressed": String(n === pestana), onclick: () => { pestana = n; pintar(); } }))));
@@ -191,10 +191,10 @@
       const aviso = h("p", { className: "aviso", role: "status" });
       hoja.append(h("form", { onsubmit: async (e) => {
         e.preventDefault();
-        try { await A.entrar(valor("p-correo"), $("p-clave").value); pintar(); }
-        catch { aviso.textContent = "El correo o la contraseña no son correctos."; }
-      } }, campo("p-correo", "Correo", { type: "email", required: true, autocomplete: "username" }),
-        campo("p-clave", "Contraseña", { type: "password", required: true, autocomplete: "current-password" }),
+        try { await A.entrar(A.prueba ? "" : valor("p-correo"), $("p-clave").value); pintar(); }
+        catch { aviso.textContent = A.prueba ? "La clave no es correcta." : "El correo o la contraseña no son correctos."; }
+      } }, !A.prueba && campo("p-correo", "Correo", { type: "email", required: true, autocomplete: "username" }),
+        campo("p-clave", A.prueba ? "Clave" : "Contraseña", { type: "password", required: true, autocomplete: "current-password" }),
         h("div", { className: "botones" }, h("button", { className: "boton", textContent: "Entrar" })), aviso));
     } else {
       hoja.append(h("p", { textContent: estado === "error" ? "No hay conexión con la base de datos. Inténtalo en unos minutos."

@@ -17,7 +17,7 @@ No necesita compilación. Para verla en local: `npx serve .` y abrir la direcci�
 
 ## Modo de prueba
 
-Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo", avisos "Falta: …" en lo que aún no se ha entregado, y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo.
+Mientras `js/config.js` no tenga los datos de Supabase, la web muestra ejemplos marcados como "Ejemplo", avisos "Falta: …" en lo que aún no se ha entregado, y los cambios del panel solo se guardan en ese navegador. No la anuncies al público en este modo. El panel pide la clave provisional `clavePrueba` de `js/config.js`, que cualquiera puede leer ahí: no protege datos reales. Al conectar Supabase deja de usarse.
 
 ## Conectar la base de datos
 

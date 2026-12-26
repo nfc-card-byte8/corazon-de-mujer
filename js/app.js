@@ -123,19 +123,19 @@ window.EVS = (() => {
   let canalElegido = null;
   function pintarInicio() {
     if (vista !== "inicio") return;
-    const caja = $("reproductor"), canales = canalesEnVivo(), video = videos[0];
+    const caja = $("reproductor"), canales = canalesEnVivo(), video = videos.find(x => !x.ejemplo);
     const conMarco = canales.filter(c => c.marco), actual = conMarco.find(c => c.nombre === canalElegido) || conMarco[0];
     const ahora = transmisiones.find(t => new Date(t.inicio) - 36e5 < Date.now() && fin(t) > Date.now());
-    $("titulo-video").textContent = canales.length ? ahora?.titulo || "Estamos en vivo" : video?.titulo || "Con corazón de mujer y fuerza de ley";
+    $("titulo-video").textContent = canales.length ? ahora?.titulo || "Estamos en vivo" : video?.titulo || "Entre Voces & Soluciones";
     // Solo se redibuja si algo cambió, para no cortar lo que alguien está viendo.
     const estado = JSON.stringify([canales, actual?.nombre, video]);
     if (caja.dataset.estado !== estado) {
       caja.dataset.estado = estado;
-      caja.replaceChildren(actual ? actual.marco() : !canales.length && video && !video.ejemplo ? marcoVideo(video) : portada());
+      caja.replaceChildren(actual ? actual.marco() : !canales.length && video ? marcoVideo(video) : portada());
       $("bajo-video").replaceChildren(...(canales.length ? [h("span", { className: "envivo", textContent: "En vivo" }),
         conMarco.length > 1 && h("div", { className: "opciones", role: "group", "aria-label": "Canal del directo" }, conMarco.map(c => h("button", {
           type: "button", textContent: `Ver por ${c.nombre}`, "aria-pressed": String(c === actual), onclick: () => { canalElegido = c.nombre; pintarInicio(); }
-        }))), ...canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))] : [video && ejemplo(video)]).filter(Boolean));
+        }))), ...canales.map(c => externo(c.enlace, `Abrir en ${c.nombre}`))] : []).filter(Boolean));
     }
     const lista = futuras().slice(0, 3);
     $("proximas").replaceChildren(...(lista.length ? lista.map(t => filaEmision(t, true)) : [h("p", { textContent: "Todavía no hay transmisiones programadas." })]));

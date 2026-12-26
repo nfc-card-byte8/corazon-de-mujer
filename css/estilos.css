@@ -58,13 +58,10 @@ form>.boton{align-self:flex-start;margin-top:14px}
 .redes a:hover i{border-color:var(--oro)}
 .redes .hueco i{border:0;background:none;height:34px}
 
-.auxilio{position:sticky;top:0;z-index:12;background:var(--velo);border-bottom:1px solid var(--linea);font-size:.96rem}
-.auxilio .ancho{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
-.auxilio p{margin:0;max-width:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 16px}
-.auxilio a{font-weight:700;color:var(--tinta);padding:5px 0}
-.auxilio .todos{font-weight:400}
-#salir{flex:none;min-height:36px;padding:4px 18px;border:0;border-radius:999px;background:var(--rojo);color:#fff;font-weight:700}
-#salir:hover{background:#7d0d1e}
+/* La salida rápida solo aparece donde se habla de violencia. */
+#salir{display:none;position:fixed;right:92px;bottom:29px;z-index:11;min-height:44px;padding:4px 20px;border:1px solid var(--rojo);border-radius:999px;background:#fff;color:var(--rojo);font-weight:700}
+:is([data-vista=leyes],[data-vista=asesorias],[data-vista=ayuda]) #salir{display:block}
+#salir:hover{background:var(--rojo);color:#fff}
 .cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:18px}
 .marca{display:flex;align-items:center;gap:16px;color:var(--tinta);text-decoration:none;font:500 1.65rem/1.1 var(--titulo)}
 .marca img{width:60px;height:60px;border-radius:50%}
@@ -226,8 +223,9 @@ main .titular:not(:first-child){margin:44px 0 14px}
 footer{border-top:1px solid var(--linea);padding:28px 0;font-size:.95rem;color:var(--suave)}
 footer .ancho{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 30px}
 footer p{margin:0}
-@media(min-width:901px){footer .ancho{padding-right:104px}}
-footer button{border:0;background:none;padding:6px 0;margin-left:18px;color:var(--bronce);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+footer p a{margin-right:10px}
+@media(min-width:901px){footer .ancho{padding-right:104px}:is([data-vista=leyes],[data-vista=asesorias],[data-vista=ayuda]) footer .ancho{padding-right:236px}}
+footer button{border:0;background:none;padding:6px 0;color:var(--bronce);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
 .wasap{position:fixed;right:22px;bottom:22px;z-index:11;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fff;border:1px solid var(--linea);box-shadow:0 4px 18px #7d5a2026;color:#12833f}
 .wasap:hover{color:#0a5c2b;border-color:currentColor}
 .wasap svg{width:32px;height:32px}
@@ -263,7 +261,7 @@ dialog h2{margin-bottom:12px}
   .pasos li::before{grid-row:span 2;margin:0}
 }
 @media(max-width:900px){
-  #menu,.accesos,.auxilio .todos{display:none}
+  #menu,.accesos{display:none}
   .ancho{padding:0 18px}
   .estructura,[data-vista=inicio] .estructura{display:block}
   [data-vista=inicio] #lateral{border:0;border-top:1px solid var(--linea);padding:28px 0 36px}
@@ -283,11 +281,11 @@ dialog h2{margin-bottom:12px}
   .pestanas{position:fixed;inset:auto 0 0;z-index:12;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--linea);padding-bottom:env(safe-area-inset-bottom)}
   .pestanas a,.pestanas button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:64px;border:0;background:none;font-size:.8rem;color:var(--suave);text-decoration:none;padding:0}
   .pestanas [aria-current]{color:var(--bronce);font-weight:600}
+  #salir{right:76px;bottom:calc(82px + env(safe-area-inset-bottom))}
+  footer{padding-bottom:84px}
   .wasap{right:14px;bottom:calc(78px + env(safe-area-inset-bottom));width:52px;height:52px}
 }
 @media(max-width:600px){
-  .auxilio p{gap:0 12px}
-  .auxilio span{display:none}
   .emision,#proximas .emision{grid-template-columns:minmax(0,1fr) 104px;gap:14px}
   .emision{align-items:start}
   #anuncios{grid-template-columns:minmax(0,1fr)}

@@ -305,7 +305,7 @@ window.EVS = (() => {
     const lista = fotos.length ? fotos : A.prueba ? [1, 2, 3].map(n => ({ titulo: `Foto ${n}`, vacia: true })) : [];
     document.querySelector(".carrusel").hidden = !lista.length;
     $("fotos").replaceChildren(...lista.map(f => h("article", { className: "lamina" },
-      h("div", { className: "foto" }, imagenSegura(f.imagen) ? h("img", { src: f.imagen, alt: f.titulo, loading: "lazy" }) : h("img", { className: "balanza", src: "img/balanza.svg", alt: "" })),
+      h("div", { className: "foto" }, imagenSegura(f.imagen) ? h("img", { src: f.imagen, alt: f.titulo, loading: "lazy" }) : sello()),
       h("div", {}, h("h2", { textContent: f.titulo }), f.vacia ? hueco("foto y descripción") : h("p", { textContent: f.descripcion })))));
     $("foto-antes").hidden = $("foto-despues").hidden = lista.length < 2;
   }

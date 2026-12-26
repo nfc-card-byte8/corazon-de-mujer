@@ -6,7 +6,7 @@ window.EVS_CONFIG = {
   youtube: "https://www.youtube.com/channel/UCIV1sDaE-mt_y2GTwgrqyBQ",
   youtubeCanalId: "UCIV1sDaE-mt_y2GTwgrqyBQ", // permite mostrar el directo del canal sin pegar enlace
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
-  tiktok: "", // dirección del perfil, por ejemplo https://www.tiktok.com/@nombre
+  tiktok: "https://www.tiktok.com/@entre.voces.soluc",
 
   precio: "2,99 $",
   videoPortada: "https://www.youtube.com/shorts/rEWa6P7uDV0", // se ve dentro del círculo del inicio; el equipo puede cambiarlo en el panel

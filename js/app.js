@@ -102,7 +102,7 @@ window.EVS = (() => {
   const DE_FABRICA = { ...C };
   function pintarContactos() {
     const c = Object.fromEntries(Object.entries(ajustes.contacto || {}).filter(([, x]) => x));
-    Object.assign(C, DE_FABRICA, c, c.youtubeCanalId && { youtube: `https://www.youtube.com/channel/${c.youtubeCanalId}` });
+    Object.assign(C, DE_FABRICA, c);
     const { activo, texto } = ajustes.aviso || {};
     $("aviso-web").hidden = !(activo && texto);
     $("aviso-web").textContent = texto || "";
@@ -122,7 +122,7 @@ window.EVS = (() => {
     const elegidos = ajustes.canales_vivo || ["YouTube", "Twitch", "TikTok"];
     const propio = seguro(ajustes.enlace_vivo) ? ajustes.enlace_vivo : null, video = propio && idYoutube(propio), tiktok = redes().TikTok;
     return [
-      elegidos.includes("YouTube") && { nombre: "YouTube", enlace: video ? propio : `${C.youtube}/live`, marco: () => marcoYoutube(video, "Transmisión en vivo en YouTube") },
+      elegidos.includes("YouTube") && { nombre: "YouTube", enlace: video ? propio : `https://www.youtube.com/channel/${C.youtubeCanalId}/live`, marco: () => marcoYoutube(video, "Transmisión en vivo en YouTube") },
       elegidos.includes("Twitch") && { nombre: "Twitch", enlace: C.twitch, marco: marcoTwitch },
       elegidos.includes("TikTok") && seguro(tiktok) && { nombre: "TikTok", enlace: `${tiktok.split("?")[0].replace(/\/$/, "")}/live` },
       propio && !video && { nombre: "otra red", enlace: propio }

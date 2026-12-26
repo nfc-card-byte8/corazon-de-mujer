@@ -4,7 +4,7 @@ window.EVS_CONFIG = {
   telefono: "0412-9163080",
   whatsapp: "584129163080", // formato internacional, sin + ni guiones
   youtube: "https://www.youtube.com/channel/UCIV1sDaE-mt_y2GTwgrqyBQ",
-  youtubeCanalId: "UCIV1sDaE-mt_y2GTwgrqyBQ", // permite mostrar el directo del canal sin pegar enlace
+  youtubeCanalId: "UCW42l-RURFzTrYEIhkMQAvA", // canal desde el que se transmite (@EntreVocesSoluciones); puede ser distinto del botón de YouTube
   twitch: "https://www.twitch.tv/entrevocesysolucionestv",
   tiktok: "https://www.tiktok.com/@entre.voces.soluc",
 
